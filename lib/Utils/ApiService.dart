@@ -21,9 +21,15 @@ class ResponseModel {
 enum Api { POST, GET, PATCH, PUT, DELETE }
 
 class ApiService {
-  static String baseUrl = (true)
-      ? "https://api.momsmilk.app"
-      : "https://staging.momsmilk.app";
+  // ── Environment toggle ──────────────────────────────────────────────
+  static const String _staging = "https://staging.momsmilk.app";
+  static const String _production = "https://api.momsmilk.app";
+
+  /// Set to false before a production build.
+  static bool useStaging = true;
+
+  static String baseUrl = useStaging ? _staging : _production;
+  // ────────────────────────────────────────────────────────────────────
 
   static Future<String?> getAuthToken() async {
     SharedPreferences pref = await SharedPreferences.getInstance();
