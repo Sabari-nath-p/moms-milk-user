@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mommilk_user/Models/UserModel.dart';
 import 'package:mommilk_user/Screens/AuthenticationScreen/AuthenticationScreen.dart';
 import 'package:mommilk_user/Screens/AuthenticationScreen/Controller/AuthController.dart';
@@ -35,7 +36,7 @@ class ProfileScreen extends StatelessWidget {
             title: Text(
               "Profile".tr,
               style: TextStyle(
-                fontSize: 20,
+                fontSize: 20.sp,
                 fontWeight: FontWeight.w600,
                 color: Colors.black,
                 fontFamily: "Inter",
@@ -53,20 +54,20 @@ class ProfileScreen extends StatelessWidget {
             child: CustomScrollView(
               slivers: [
                 SliverPadding(
-                  padding: EdgeInsets.all(16),
+                  padding: EdgeInsets.all(10.h),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
                       _buildUserCard(context),
-                      SizedBox(height: 20),
+                      SizedBox(height: 20.h),
                       if (user.userType == "DONOR")
                         buildUserTypeSection(context),
-                      SizedBox(height: 20),
+                      SizedBox(height: 20.h),
                       HBabyCard(),
 
-                      SizedBox(height: 20),
+                      SizedBox(height: 20.h),
 
                       _buildSettingsSection(context),
-                      SizedBox(height: 20),
+                      SizedBox(height: 20.h),
 
                       _buildAppInfoSection(context),
                     ]),
@@ -82,66 +83,122 @@ class ProfileScreen extends StatelessWidget {
 
   // ------- your existing widgets below (NO CHANGE) ---------
 
-  Widget _buildUserCard(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        gradient: AppTheme.CardGradient,
-        border: Border.all(color: AppTheme.borderColor, width: 1.5),
+Widget _buildUserCard(BuildContext context) {
+  return Container(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(16.r),
+      gradient: AppTheme.CardGradient,
+      border: Border.all(
+        color: AppTheme.borderColor,
+        width: 1.5.w,
       ),
-      child: Padding(
-        padding: EdgeInsets.all(24),
-        child: Column(
-          children: [
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                gradient: AppTheme.buttonCardGradient,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.person, size: 40, color: Colors.white),
-            ),
-            SizedBox(height: 16),
-            Text('${user.name}', style: Theme.of(context).textTheme.bodyLarge),
-            Text(
-              '${user.email}',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            if (false) SizedBox(height: 20),
-            if (false)
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () => _showEditProfileDialog(context),
-                  icon: Icon(Icons.edit, size: 18),
-                  label: Text('Edit Profile'),
-                  style: OutlinedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+    ),
+    child: Stack(
+      children: [
+        Padding(
+          padding:  EdgeInsets.symmetric(
+            horizontal: 20.w,
+            vertical: 28.h,
+          ),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Profile Image
+                Container(
+                  width: 80.w,
+                  height: 80.h,
+                  decoration: BoxDecoration(
+                    gradient: AppTheme.buttonCardGradient,
+                    shape: BoxShape.circle,
+                  ),
+                  child: ClipOval(
+                    child: (user.profilePhoto != null &&
+                            user.profilePhoto!.isNotEmpty)
+                        ? Image.network(
+                            user.profilePhoto!,
+                            width: 80.w,
+                            height: 80.h,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Icon(
+                              Icons.person,
+                              size: 40.sp,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Icon(
+                            Icons.person,
+                            size: 40.sp,
+                            color: Colors.white,
+                          ),
                   ),
                 ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
 
+             SizedBox(height: 16.h),
+
+                // User Name
+                Text(
+                  user.name ?? '',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+
+             SizedBox(height: 4.h),
+
+                // User Email
+                Text(
+                  user.email ?? '',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        // Edit Button
+        Positioned(
+          top: 10.h,
+          right: 10.w,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: AppTheme.buttonCardGradient,
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            child: IconButton(
+              onPressed: () =>
+                  _showEditProfileDialog(context),
+              icon:  Icon(
+                Icons.edit,
+                size: 16.sp,
+                color: Colors.white,
+              ),
+              constraints:  BoxConstraints(
+                minWidth: 24.sp,
+                minHeight: 24.sp,
+              ),
+              padding: EdgeInsets.zero,
+              tooltip: 'Edit Profile'.tr,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
   Widget _buildSettingsSection(
     BuildContext context,
     // HomeController controller,
   ) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r),
         color: Theme.of(context).primaryColor.withOpacity(.05),
-        border: Border.all(color: Color(0xFFFFE4E6), width: 1.5),
+        border: Border.all(color: Color(0xFFFFE4E6), width: 1.5.w),
       ),
       child: Padding(
-        padding: EdgeInsets.all(20),
+        padding: EdgeInsets.all(20.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -163,7 +220,7 @@ class ProfileScreen extends StatelessWidget {
               },
             ),
 
-            Divider(height: 24),
+            Divider(height: 24.h),
             _buildSettingItem(
               context,
               'Language'.tr,
@@ -173,7 +230,7 @@ class ProfileScreen extends StatelessWidget {
                 _showLanguageDialog(context);
               },
             ),
-            Divider(height: 24),
+            Divider(height: 24.h),
             // _buildSettingItem(
             //   context,
             //   'Notifications',
@@ -191,7 +248,7 @@ class ProfileScreen extends StatelessWidget {
                 launchUrl(Uri.parse("https://momsmilk.app/privacy-policy"));
               },
             ),
-            Divider(height: 24),
+            Divider(height: 24.h),
             _buildSettingItem(
               context,
               'Rate Us'.tr,
@@ -205,7 +262,7 @@ class ProfileScreen extends StatelessWidget {
                 }
               },
             ),
-            Divider(height: 24),
+            Divider(height: 24.h),
             _buildSettingItem(
               context,
               'Help & Support'.tr,
@@ -215,7 +272,7 @@ class ProfileScreen extends StatelessWidget {
                 launchUrl(Uri.parse("https://momsmilk.app/privacy-policy"));
               },
             ),
-            Divider(height: 24),
+            Divider(height: 24.h),
             _buildSettingItem(
               context,
               'Delete Account'.tr,
@@ -225,7 +282,7 @@ class ProfileScreen extends StatelessWidget {
                 _showDeleteAccount(context);
               },
             ),
-            Divider(height: 24),
+            Divider(height: 24.h),
             _buildSettingItem(
               context,
               'Logout'.tr,
@@ -254,21 +311,21 @@ class ProfileScreen extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(8.r),
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 8),
+          padding: EdgeInsets.symmetric(vertical: 8.h),
           child: Row(
             children: [
               Container(
-                padding: EdgeInsets.all(8),
+                padding: EdgeInsets.all(8.sp),
                 decoration: BoxDecoration(
                   color: settingColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(8.r),
                 ),
-                child: Icon(icon, color: settingColor, size: 20),
+                child: Icon(icon, color: settingColor, size: 20.sp),
               ),
-              SizedBox(width: 12),
+              SizedBox(width: 12.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -302,12 +359,12 @@ class ProfileScreen extends StatelessWidget {
   Widget _buildAppInfoSection(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r),
         color: Theme.of(context).primaryColor.withOpacity(.05),
-        border: Border.all(color: Color(0xFFFFE4E6), width: 1.5),
+        border: Border.all(color: Color(0xFFFFE4E6), width: 1.5.w),
       ),
       child: Padding(
-        padding: EdgeInsets.all(20),
+        padding: EdgeInsets.all(20.sp),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -317,7 +374,7 @@ class ProfileScreen extends StatelessWidget {
                 context,
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
             ),
-            SizedBox(height: 16),
+            SizedBox(height: 16.h),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -335,7 +392,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 12),
+            SizedBox(height: 12.h),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -350,7 +407,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 20),
+            SizedBox(height: 20.h),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton(
@@ -364,9 +421,9 @@ class ProfileScreen extends StatelessWidget {
                   ), // Text color white on colored background
                 ),
                 style: OutlinedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(vertical: 12),
+                  padding: EdgeInsets.symmetric(vertical: 12.h),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                   backgroundColor: Color(
                     0xFFFB7185,
@@ -380,124 +437,284 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _pickProfilePhoto(
+    BuildContext context,
+    Homecontroller controller,
+  ) async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Wrap(
+            children: [
+              ListTile(
+                leading: Icon(Icons.photo_camera_outlined),
+                title: Text('Take a photo'.tr),
+                onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
+              ),
+              ListTile(
+                leading: Icon(Icons.photo_library_outlined),
+                title: Text('Choose from gallery'.tr),
+                onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (source == null) return;
+
+    final picked = await ImagePicker().pickImage(
+      source: source,
+      imageQuality: 60,
+    );
+    if (picked == null) return;
+
+    await controller.updateProfilePhoto(File(picked.path));
+  }
+
+  static const Color _pink = Color(0xFFFB7185);
+
+  InputDecoration _editFieldDecoration(String label) => InputDecoration(
+    labelText: label,
+    isDense: true,
+    filled: true,
+    fillColor: Colors.grey.shade50,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12.r),
+      borderSide: BorderSide(color: Colors.grey.shade300),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12.r),
+      borderSide: BorderSide(color: Colors.grey.shade300),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12.r),
+      borderSide: BorderSide(color: _pink, width: 1.5.w),
+    ),
+  );
+
   void _showEditProfileDialog(BuildContext context) {
+    final nameController = TextEditingController(text: user.name ?? '');
+    final emailController = TextEditingController(text: user.email ?? '');
+    final phoneController = TextEditingController(text: user.phone ?? '');
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
-        height: MediaQuery.of(context).size.height * 0.85,
         decoration: BoxDecoration(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
         ),
-        child: Column(
-          children: [
-            Container(
-              margin: EdgeInsets.only(top: 8),
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Theme.of(context).dividerColor,
-                borderRadius: BorderRadius.circular(2),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            20.w,
+            0,
+            20.w,
+            MediaQuery.of(context).viewInsets.bottom + 20.h,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Center(
+                child: Container(
+                  margin: EdgeInsets.symmetric(vertical: 12.h),
+                  width: 36.w,
+                  height: 4.h,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                ),
               ),
-            ),
-            Padding(
-              padding: EdgeInsets.all(20),
-              child: Row(
+              Row(
                 children: [
                   Text(
                     'Edit Profile'.tr,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+                    style: TextStyle(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.black,
                     ),
                   ),
                   Spacer(),
                   IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: BoxConstraints(),
                     onPressed: () => Navigator.pop(context),
-                    icon: Icon(Icons.close),
+                    icon: Icon(Icons.close, size: 22.sp),
                   ),
                 ],
               ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  children: [
-                    TextField(
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: 'Name'.tr,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface,
-                      ),
-                    ),
-                    SizedBox(height: 16),
-                    TextField(
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: 'Email'.tr,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface,
-                      ),
-                    ),
-                    SizedBox(height: 16),
-                    TextField(
-                      textInputAction: TextInputAction.done,
-                      decoration: InputDecoration(
-                        labelText: 'Phone'.tr,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface,
-                      ),
-                    ),
-                    SizedBox(height: 32),
-                    Row(
+              SizedBox(height: 20.h),
+              GetBuilder<Homecontroller>(
+                builder: (controller) => Center(
+                  child: GestureDetector(
+                    onTap: controller.isUploadingProfilePhoto
+                        ? null
+                        : () => _pickProfilePhoto(context, controller),
+                    child: Stack(
                       children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () => Navigator.pop(context),
-                            style: OutlinedButton.styleFrom(
-                              padding: EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: Text('Cancel'.tr),
+                        CircleAvatar(
+                          radius: 40.r,
+                          backgroundColor: Colors.grey[200],
+                          child: ClipOval(
+                            child: controller.isUploadingProfilePhoto
+                                ? SizedBox(
+                                    width: 40.w,
+                                    height: 40.h,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.w,
+                                      color: _pink,
+                                    ),
+                                  )
+                                : (user.profilePhoto != null &&
+                                          user.profilePhoto!.isNotEmpty)
+                                ? Image.network(
+                                    user.profilePhoto!,
+                                    width: 80.w,
+                                    height: 80.h,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => Icon(
+                                      Icons.person_outline,
+                                      size: 40.sp,
+                                      color: Colors.grey[500],
+                                    ),
+                                  )
+                                : Icon(
+                                    Icons.person_outline,
+                                    size: 40.sp,
+                                    color: Colors.grey[500],
+                                  ),
                           ),
                         ),
-                        SizedBox(width: 16),
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed: () => Navigator.pop(context),
-                            style: ElevatedButton.styleFrom(
-                              padding: EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: Container(
+                            padding: EdgeInsets.all(5.sp),
+                            decoration: BoxDecoration(
+                              color: AppTheme.buttonCardGradient.colors.first,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 2.w),
                             ),
-                            child: Text('Save'.tr),
+                            child: Icon(
+                              Icons.camera_alt,
+                              size: 14.sp,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                    SizedBox(
-                      height: MediaQuery.of(context).viewInsets.bottom + 20,
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ],
+              SizedBox(height: 20.h),
+              TextField(
+                controller: nameController,
+                textInputAction: TextInputAction.next,
+                decoration: _editFieldDecoration('Name'.tr),
+              ),
+              SizedBox(height: 12.h),
+              TextField(
+                controller: emailController,
+                textInputAction: TextInputAction.next,
+                keyboardType: TextInputType.emailAddress,
+                decoration: _editFieldDecoration('Email'.tr),
+              ),
+              SizedBox(height: 12.h),
+              TextField(
+                controller: phoneController,
+                textInputAction: TextInputAction.done,
+                keyboardType: TextInputType.phone,
+                decoration: _editFieldDecoration('Phone'.tr),
+              ),
+              SizedBox(height: 20.h),
+              Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 46.h,
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: Colors.grey.shade300),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.r),
+                          ),
+                        ),
+                        child: Text(
+                          'Cancel'.tr,
+                          style: TextStyle(
+                            color: Colors.black87,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: SizedBox(
+                      height: 46.h,
+                      child: GetBuilder<Homecontroller>(
+                        builder: (controller) => ElevatedButton(
+                          onPressed: controller.isSavingProfile
+                              ? null
+                              : () async {
+                                  final name = nameController.text.trim();
+                                  final email = emailController.text.trim();
+                                  final phone = phoneController.text.trim();
+                                  if (name.isEmpty || email.isEmpty) {
+                                    Fluttertoast.showToast(
+                                      msg: 'Name and email are required'.tr,
+                                    );
+                                    return;
+                                  }
+                                  await controller.updateProfile(
+                                    name: name,
+                                    email: email,
+                                    phone: phone,
+                                  );
+                                  Navigator.pop(context);
+                                },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _pink,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.r),
+                            ),
+                          ),
+                          child: controller.isSavingProfile
+                              ? SizedBox(
+                                  width: 20.w,
+                                  height: 20.h,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.w,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : Text(
+                                  'Save'.tr,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -552,23 +769,23 @@ class ProfileScreen extends StatelessWidget {
     Get.bottomSheet(
       SafeArea(
         child: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: const BoxDecoration(
+          padding: EdgeInsets.all(20.sp),
+          decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 "Select Language".tr,
-                style: const TextStyle(
-                  fontSize: 18,
+                style: TextStyle(
+                  fontSize: 18.sp,
                   fontWeight: FontWeight.bold,
                 ),
               ),
 
-              const SizedBox(height: 20),
+              SizedBox(height: 20.h),
 
               ListTile(
                 title: Text("English".tr),
@@ -614,13 +831,13 @@ class ProfileScreen extends StatelessWidget {
       applicationName: 'Mom\'s Milk'.tr,
       applicationVersion: '1.0.7',
       applicationIcon: Container(
-        width: 64,
-        height: 64,
+        width: 64.w,
+        height: 64.h,
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.primary,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.r),
         ),
-        child: Icon(Icons.child_care, color: Colors.white, size: 32),
+        child: Icon(Icons.child_care, color: Colors.white, size: 32.sp),
       ),
       children: [
         Text(
@@ -639,8 +856,8 @@ class ProfileScreen extends StatelessWidget {
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           title: Row(
             children: [
-              Icon(Icons.logout, color: Colors.red, size: 24),
-              SizedBox(width: 12),
+              Icon(Icons.logout, color: Colors.red, size: 24.sp),
+              SizedBox(width: 12.w),
               Text('Logout'.tr),
             ],
           ),
@@ -677,12 +894,12 @@ class ProfileScreen extends StatelessWidget {
         Center(
           child: Card(
             child: Padding(
-              padding: EdgeInsets.all(20),
+              padding: EdgeInsets.all(20.sp),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   CircularProgressIndicator(),
-                  SizedBox(height: 16),
+                  SizedBox(height: 16.h),
                   Text('Account Delete'.tr),
                 ],
               ),
@@ -738,12 +955,12 @@ Future<void> _performLogout(BuildContext context) async {
       Center(
         child: Card(
           child: Padding(
-            padding: EdgeInsets.all(20),
+            padding: EdgeInsets.all(20.sp),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 CircularProgressIndicator(),
-                SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 Text('Logging out...'.tr),
               ],
             ),
@@ -787,16 +1004,16 @@ Future<void> _performLogout(BuildContext context) async {
 Widget buildUserTypeSection(BuildContext context) {
   return Container(
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(16.r),
       color: Theme.of(context).primaryColor.withOpacity(.1),
-      border: Border.all(color: AppTheme.borderColor, width: 1.5),
+      border: Border.all(color: AppTheme.borderColor, width: 1.5.w),
     ),
     child: Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(height: 16),
+          SizedBox(height: 16.h),
 
           // Show switch only for DONOR
           if (user.userType == "DONOR") ...[
@@ -812,7 +1029,7 @@ Widget buildUserTypeSection(BuildContext context) {
                 subtitle: Text(
                   'Allow others to see your donation availability'.tr,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 12.sp,
                     color: Colors.black,
                     fontWeight: FontWeight.w500,
                   ),

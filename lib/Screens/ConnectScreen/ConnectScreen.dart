@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:mommilk_user/Screens/AuthenticationScreen/Controller/AuthController.dart';
 import 'package:mommilk_user/Screens/HomeScreen/Controller/HomeController.dart';
-import 'package:mommilk_user/Screens/RequestScreen/Controller/RequestController.dart';
 import 'package:mommilk_user/Screens/RequestScreen/RequestScreen.dart';
 import 'package:mommilk_user/Screens/SearchBuyerScreen/SearchBuyerScreen.dart';
 import 'package:mommilk_user/Screens/SearchDonarScreen/SearchDonarScreen.dart';
@@ -21,7 +20,7 @@ class ConnectScreen extends StatelessWidget {
           appBar: AppBar(
             title: Text(
               "Connections".tr,
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 20),
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 20.sp),
             ),
             centerTitle: true,
             backgroundColor: Colors.white,
@@ -37,11 +36,11 @@ class ConnectScreen extends StatelessWidget {
                     );
                   },
                   child: Container(
-                    margin: EdgeInsets.only(right: 16),
-                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    margin: EdgeInsets.only(right: 16.w),
+                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
                     decoration: BoxDecoration(
                       color: AppTheme.primaryColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(20.r),
                       border: Border.all(
                         color: AppTheme.primaryColor.withOpacity(0.3),
                         width: 1,
@@ -52,15 +51,15 @@ class ConnectScreen extends StatelessWidget {
                       children: [
                         Icon(
                           Icons.search,
-                          size: 16,
+                          size: 16.sp,
                           color: AppTheme.primaryColor,
                         ),
-                        SizedBox(width: 4),
+                        SizedBox(width: 4.w),
                         Text(
                           'Find Buyers'.tr,
                           style: TextStyle(
                             color: AppTheme.primaryColor,
-                            fontSize: 13,
+                            fontSize: 13.sp,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -69,20 +68,47 @@ class ConnectScreen extends StatelessWidget {
                   ),
                 ),
 
-              // BUYER → my requests icon (unchanged)
+              // BUYER gets compact search icon + text chip (mirrors DONOR)
               if (user.userType == "BUYER")
-                InkWell(
+                GestureDetector(
                   onTap: () {
-                    Requestcontroller ctrl = Get.put(Requestcontroller());
-                    ctrl.fetchMyRequests();
-                    Get.to(RequestScreen(), transition: Transition.rightToLeft);
+                    Get.to(
+                      () => Searchdonarscreen(),
+                      transition: Transition.rightToLeft,
+                    );
                   },
-                  child: Icon(
-                    FontAwesomeIcons.userGroup,
-                    color: AppTheme.primaryColor,
+                  child: Container(
+                    margin: EdgeInsets.only(right: 16.w),
+                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(20.r),
+                      border: Border.all(
+                        color: AppTheme.primaryColor.withOpacity(0.3),
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.search,
+                          size: 16.sp,
+                          color: AppTheme.primaryColor,
+                        ),
+                        SizedBox(width: 4.w),
+                        Text(
+                          'Find Donors'.tr,
+                          style: TextStyle(
+                            color: AppTheme.primaryColor,
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              if (user.userType == "BUYER") SizedBox(width: 20),
             ],
           ),
           body: _buildBody(context, controller),
@@ -92,12 +118,8 @@ class ConnectScreen extends StatelessWidget {
   }
 
   Widget _buildBody(BuildContext context, Homecontroller controller) {
-    // BUYER → Search Donors (unchanged)
-    if (user.userType == "BUYER") {
-      return Searchdonarscreen();
-    }
-
-    // DONOR → My Connections only
+    // Both BUYER and DONOR → My Connections; use the search chip in the
+    // appbar to find buyers/donors instead.
     return RequestScreen();
   }
 }

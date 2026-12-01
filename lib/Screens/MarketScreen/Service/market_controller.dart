@@ -1,8 +1,10 @@
 import 'dart:developer';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:mommilk_user/Models/MarketListingModel.dart';
 import 'package:mommilk_user/Models/MarketPlaceDetailModel.dart';
 import 'package:mommilk_user/Screens/AuthenticationScreen/Controller/AuthController.dart';
+import 'package:mommilk_user/Screens/ChatListScreen/Controller/ChatController.dart';
 import 'package:mommilk_user/Utils/ApiService.dart';
 
 class MarketController extends GetxController {
@@ -24,8 +26,21 @@ class MarketController extends GetxController {
   MarketplaceDetailsModel? marketplaceDetails;
   bool isDetailsLoading = false;
 
+  // "Buy" / "Contact" tap on a listing — no cart/checkout, this just starts
+  // (or resumes) a chat session with the listing owner, seeded by the
+  // backend with a message referencing the listing.
+  bool isInitiatingChat = false;
+
   // Raw listings from API
   List<MarketplaceListing> _rawListings = [];
+
+  // Featured listings (isFeatured=true) — kept separate from the main
+  // listings/pagination above so the Home tab's "Featured Products" section
+  // (which shares this same controller instance with the Market tab) can
+  // fetch and hold its own list without disturbing the Market tab's browse
+  // results.
+  List<MarketplaceListing> featuredListings = [];
+  bool isLoadingFeatured = false;
 
   // Sorted view — what the UI reads via controller.listings
   List<MarketplaceListing> get listings => _sortedListings();
@@ -82,7 +97,12 @@ class MarketController extends GetxController {
       }
       update();
 
-      if (isRefresh || page == 1) {
+      // Only clear immediately on an explicit pull-to-refresh — otherwise
+      // keep showing the previous results while this fetch is in flight so
+      // switching tabs/filters doesn't flash a blank spinner before landing
+      // on the (often identical) results. onSuccess below fully replaces
+      // _rawListings for page 1 regardless.
+      if (isRefresh) {
         _rawListings = [];
       }
 
@@ -111,7 +131,7 @@ class MarketController extends GetxController {
       // ⚠️ Sort NOT sent to backend — handled client-side in _sortedListings()
       // Send zipcode so backend can calculate distanceKm per listing.
       // If user has no zipcode, fetch without it (items still load, just no distance).
-       final zipcode = (user.zipcode ?? '').trim();
+      final zipcode = (user.zipcode ?? '').trim();
       final endpoint = zipcode.isNotEmpty
           ? "/marketplace/listings?zipcode=$zipcode&${Uri(queryParameters: queryParams).query}"
           : "/marketplace/listings?${Uri(queryParameters: queryParams).query}";
@@ -177,6 +197,58 @@ class MarketController extends GetxController {
     update();
   }
 
+  /// GET /marketplace/listings?isFeatured=true&page=1&limit=4 — powers the
+  /// Home tab's "Featured Products" section, which only ever renders the
+  /// first 4 results (see HomeMarketScreen's `.take(4)`). Requesting 20 and
+  /// discarding 16 of them was pure wasted work on a slow endpoint — the
+  /// smaller `limit` cuts down what the backend has to query/compute
+  /// (e.g. per-row distance) and send back.
+  Future<void> fetchFeaturedListings({int page = 1, int limit = 4}) async {
+    try {
+      isLoadingFeatured = true;
+      update();
+
+      final queryParams = <String, String>{
+        "isFeatured": "true",
+        "page": page.toString(),
+        "limit": limit.toString(),
+      };
+
+      final zipcode = (user.zipcode ?? '').trim();
+      final endpoint = zipcode.isNotEmpty
+          ? "/marketplace/listings?zipcode=$zipcode&${Uri(queryParameters: queryParams).query}"
+          : "/marketplace/listings?${Uri(queryParameters: queryParams).query}";
+
+      await ApiService.request(
+        endpoint: endpoint,
+        method: Api.GET,
+        requiresAuth: true,
+        onSuccess: (response) {
+          try {
+            final jsonData = response.data;
+            final List<dynamic> data = jsonData["data"] ?? [];
+            featuredListings = data
+                .map((e) => MarketplaceListing.fromJson(e))
+                .toList();
+          } catch (e, st) {
+            log("FEATURED PARSE ERROR: $e\n$st");
+          }
+        },
+        onServerError: (status, message) {
+          log("FEATURED SERVER ERROR $status: $message");
+        },
+        onError: (error) {
+          log("FEATURED ERROR: $error");
+        },
+      );
+    } catch (e, st) {
+      log("FEATURED FETCH ERROR: $e\n$st");
+    } finally {
+      isLoadingFeatured = false;
+      update();
+    }
+  }
+
   Future<void> fetchMarketplaceDetails(int listingId) async {
     print("======= FETCH DETAIL: $listingId =======");
     try {
@@ -221,6 +293,67 @@ class MarketController extends GetxController {
       print("$st");
     } finally {
       isDetailsLoading = false;
+      update();
+    }
+  }
+
+  /// "Buy" / "Contact" tap on a listing (card, or the detail screen's
+  /// "Chat With Seller" button). No cart/checkout — the backend creates
+  /// (or reuses) a chat session with the listing owner and seeds it with a
+  /// message referencing this listing, then hands back the sessionId.
+  /// On success we jump straight into that chat via
+  /// [Chatcontroller.OpenChatUser]'s `session` shortcut, skipping its own
+  /// session-lookup call.
+  Future<void> initiatePurchaseChat({
+    required int listingId,
+    required int sellerId,
+    required String sellerName,
+  }) async {
+    if (isInitiatingChat) return;
+    log('===== INITIATE PURCHASE CHAT: listing $listingId =====');
+    try {
+      isInitiatingChat = true;
+      update();
+
+      await ApiService.request(
+        endpoint: '/marketplace/listings/$listingId/buy',
+        method: Api.POST,
+        onSuccess: (response) {
+          final data = response.data;
+          final rawSessionId = data is Map ? data['sessionId'] : null;
+          final sessionId = rawSessionId is int
+              ? rawSessionId
+              : int.tryParse(rawSessionId?.toString() ?? '');
+          if (sessionId == null) {
+            Fluttertoast.showToast(
+              msg: 'Could not start chat — please try again',
+            );
+            return;
+          }
+          final chat = Get.isRegistered<Chatcontroller>()
+              ? Get.find<Chatcontroller>()
+              : Get.put(Chatcontroller());
+          chat.OpenChatUser(
+            userID: sellerId,
+            session: sessionId,
+            isDonar: false,
+            userName: sellerName,
+          );
+        },
+        onServerError: (code, msg) {
+          log('BUY SERVER ERROR $code: $msg');
+          Fluttertoast.showToast(msg: msg);
+        },
+        onError: (error) {
+          log('BUY ERROR: $error');
+          Fluttertoast.showToast(msg: error.toString());
+        },
+      );
+    } catch (e, st) {
+      log('BUY EXCEPTION: $e');
+      log('$st');
+    } finally {
+      isInitiatingChat = false;
       update();
     }
   }
