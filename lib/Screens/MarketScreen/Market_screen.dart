@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:mommilk_user/Models/BannerModel.dart';
 import 'package:mommilk_user/Models/MarketListingModel.dart';
 import 'package:mommilk_user/Screens/MarketScreen/ListingTypeSheet.dart';
 import 'package:mommilk_user/Screens/MarketScreen/MyListingScreen.dart';
@@ -8,6 +11,7 @@ import 'package:mommilk_user/Screens/MarketScreen/ProductDetailScreen.dart';
 import 'package:mommilk_user/Screens/MarketScreen/SellerProfileScreen.dart';
 import 'package:mommilk_user/Screens/MarketScreen/Service/market_controller.dart';
 import 'package:mommilk_user/theme/app_theme.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class MarketScreen extends StatefulWidget {
   // Optional filter handed off by another screen (e.g. the Home dashboard's
@@ -46,6 +50,9 @@ class _MarketScreenState extends State<MarketScreen> {
   String _sortBy = '';
   bool _isGridView = true; // toggle grid/list view
   final TextEditingController searchController = TextEditingController();
+  final PageController _bannerCtrl = PageController();
+  int _bannerIndex = 0;
+  Timer? _bannerTimer;
 
   static const Color _red = Color(0xFFE8453C);
   static const Color _redLight = Color(0xFFFFF0EF);
@@ -122,7 +129,18 @@ class _MarketScreenState extends State<MarketScreen> {
         searchText: searchController.text.trim(),
         category: _catApiValue(selectedCategory),
       );
+      controller.fetchBanners();
       if (widget.openFilterOnStart) _showFilter();
+    });
+
+    _bannerTimer = Timer.periodic(Duration(seconds: 4), (_) {
+      final n = controller.banners.length;
+      if (n < 2 || !_bannerCtrl.hasClients) return;
+      _bannerCtrl.animateToPage(
+        (_bannerIndex + 1) % n,
+        duration: Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+      );
     });
 
     // Pagination: load more when user scrolls near the bottom
@@ -136,6 +154,8 @@ class _MarketScreenState extends State<MarketScreen> {
 
   @override
   void dispose() {
+    _bannerTimer?.cancel();
+    _bannerCtrl.dispose();
     searchController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -271,6 +291,8 @@ class _MarketScreenState extends State<MarketScreen> {
                 SliverToBoxAdapter(child: _appBar()),
                 SliverToBoxAdapter(child: _searchBar()),
                 SliverToBoxAdapter(child: _categoryBar()),
+                if (controller.banners.isNotEmpty)
+                  SliverToBoxAdapter(child: _bannerCarousel()),
                 SliverToBoxAdapter(child: _resultHeader()),
                 if (controller.isLoading && controller.listings.isEmpty)
                   SliverFillRemaining(
@@ -299,7 +321,7 @@ class _MarketScreenState extends State<MarketScreen> {
                         crossAxisCount: 2,
                         crossAxisSpacing: 10.w,
                         mainAxisSpacing: 10.h,
-                        mainAxisExtent: 290.h,
+                        mainAxisExtent: 245.h,
                       ),
                     ),
                   )
@@ -1004,29 +1026,156 @@ class _MarketScreenState extends State<MarketScreen> {
     ),
   );
 
+  Widget _viewToggle(IconData icon, bool grid) {
+    final active = _isGridView == grid;
+    return GestureDetector(
+      onTap: () => setState(() => _isGridView = grid),
+      child: Container(
+        width: 32.w,
+        height: 32.h,
+        margin: EdgeInsets.only(right: 6.w),
+        decoration: BoxDecoration(
+          color: active ? _red.withOpacity(0.10) : Colors.transparent,
+          borderRadius: BorderRadius.circular(7.r),
+        ),
+        child: Icon(
+          icon,
+          size: 18.sp,
+          color: active ? _red : Colors.grey.shade500,
+        ),
+      ),
+    );
+  }
+
+  Widget _bannerCarousel() {
+    final banners = controller.banners;
+    return Padding(
+      padding: EdgeInsets.only(bottom: 14.h),
+      child: Column(
+        children: [
+          SizedBox(
+            height: 150.h,
+            child: PageView.builder(
+              controller: _bannerCtrl,
+              itemCount: banners.length,
+              onPageChanged: (i) => setState(() => _bannerIndex = i),
+              itemBuilder: (_, i) => _bannerSlide(banners[i]),
+            ),
+          ),
+          if (banners.length > 1) ...[
+            SizedBox(height: 8.h),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(banners.length, (i) {
+                final active = i == _bannerIndex;
+                return AnimatedContainer(
+                  duration: Duration(milliseconds: 200),
+                  margin: EdgeInsets.symmetric(horizontal: 3.w),
+                  width: active ? 18.w : 6.w,
+                  height: 6.h,
+                  decoration: BoxDecoration(
+                    color: active ? _red : Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(3.r),
+                  ),
+                );
+              }),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openBanner(BannerModel b) async {
+    final link = b.linkUrl;
+    if (link.isEmpty) return;
+    final uri = Uri.tryParse(link);
+    if (uri == null || !uri.hasScheme) return;
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {}
+  }
+
+  Widget _bannerSlide(BannerModel b) => GestureDetector(
+    onTap: () => _openBanner(b),
+    child: Container(
+      margin: EdgeInsets.symmetric(horizontal: 16.w),
+      decoration: BoxDecoration(
+        color: Color(0xFFFCE4E4),
+        borderRadius: BorderRadius.circular(18.r),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.network(
+            b.imageUrl,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => _placeholder(),
+          ),
+          if (b.title.isNotEmpty || b.subtitle.isNotEmpty)
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [Colors.black.withOpacity(0.45), Colors.transparent],
+                ),
+              ),
+              padding: EdgeInsets.all(16.w),
+              alignment: Alignment.centerLeft,
+              child: FractionallySizedBox(
+                widthFactor: 0.6,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (b.title.isNotEmpty)
+                      Text(
+                        b.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 20.sp,
+                          fontWeight: FontWeight.w800,
+                          height: 1.15,
+                        ),
+                      ),
+                    if (b.subtitle.isNotEmpty) ...[
+                      SizedBox(height: 4.h),
+                      Text(
+                        b.subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: Colors.white, fontSize: 12.sp),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+
   Widget _resultHeader() => Padding(
     padding: EdgeInsets.fromLTRB(16.w, 2.h, 16.w, 10.h),
     child: Row(
       children: [
         Text(
-          '${controller.listings.length} items',
+          'Browse Products'.tr,
           style: TextStyle(
-            fontSize: 14.sp,
-            fontWeight: FontWeight.w600,
-            color: Colors.black87,
+            fontSize: 18.sp,
+            fontWeight: FontWeight.w800,
+            color: Colors.black,
           ),
         ),
         Spacer(),
-        Container(
-          width: 32.w,
-          height: 32.h,
-          decoration: BoxDecoration(
-            color: _red.withOpacity(0.10),
-            borderRadius: BorderRadius.circular(7.r),
-          ),
-          child: Icon(Icons.grid_view_rounded, size: 17.sp, color: _red),
-        ),
-        SizedBox(width: 12.w),
+        _viewToggle(Icons.grid_view_rounded, true),
+        _viewToggle(Icons.view_list_rounded, false),
+        SizedBox(width: 6.w),
 
         // ── Sort dropdown ───────────────────────────────────────────────────
         GestureDetector(
@@ -1251,6 +1400,30 @@ class _MarketScreenState extends State<MarketScreen> {
                     ),
                   ),
                 ),
+                // Heart — top right (visual only until a favorites API exists)
+                Positioned(
+                  top: 8.h,
+                  right: 8.w,
+                  child: Container(
+                    width: 28.w,
+                    height: 28.w,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.10),
+                          blurRadius: 4,
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      Icons.favorite_border,
+                      size: 16.sp,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ),
                 // FIX 1: Condition badge — bottom left inside photo
                 Positioned(
                   bottom: 8.h,
@@ -1398,7 +1571,13 @@ class _MarketScreenState extends State<MarketScreen> {
                         SizedBox(width: 3.w),
                         Flexible(
                           child: Text(
-                            p.placeName.isNotEmpty ? p.placeName : '—',
+                            [
+                              p.placeName.isNotEmpty ? p.placeName : '—',
+                              if (p.distanceKm != null)
+                                p.distanceKm! < 10
+                                    ? '${p.distanceKm!.toStringAsFixed(1)} km'
+                                    : '${p.distanceKm!.round()} km',
+                            ].join(' · '),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -1408,81 +1587,6 @@ class _MarketScreenState extends State<MarketScreen> {
                           ),
                         ),
                       ],
-                    ),
-                    Spacer(),
-                    Container(
-                      height: 34.h,
-                      decoration: BoxDecoration(
-                        color: _redLight,
-                        borderRadius: BorderRadius.circular(8.r),
-                        border: Border.all(color: Color(0xFFEDD8D8), width: 1.w),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () => controller.initiatePurchaseChat(
-                                listingId: p.id,
-                                sellerId: p.userId,
-                                sellerName: p.user.name,
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.chat_bubble_outline,
-                                    size: 13.sp,
-                                    color: _red,
-                                  ),
-                                  SizedBox(width: 4.w),
-                                  Text(
-                                    'Chat'.tr,
-                                    style: TextStyle(
-                                      fontSize: 12.sp,
-                                      color: _red,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          Container(
-                            width: 1.w,
-                            height: 20.h,
-                            color: Color(0xFFEDD8D8),
-                          ),
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () => Get.to(
-                                () => ProductDetailsScreen(
-                                  listingId: p.id,
-                                  distanceKm: p.distanceKm,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.remove_red_eye_outlined,
-                                    size: 13.sp,
-                                    color: _red,
-                                  ),
-                                  SizedBox(width: 4.w),
-                                  Text(
-                                    'View'.tr,
-                                    style: TextStyle(
-                                      fontSize: 12.sp,
-                                      color: _red,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
                   ],
                 ),

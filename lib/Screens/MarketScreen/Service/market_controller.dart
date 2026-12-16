@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
+import 'package:mommilk_user/Models/BannerModel.dart';
 import 'package:mommilk_user/Models/MarketListingModel.dart';
 import 'package:mommilk_user/Models/MarketPlaceDetailModel.dart';
 import 'package:mommilk_user/Screens/AuthenticationScreen/Controller/AuthController.dart';
@@ -22,6 +23,10 @@ class MarketController extends GetxController {
 
   // Sort is applied CLIENT-SIDE — backend returns 0 items when sort params sent
   String sortBy = "";
+
+  // Ad banners for the Marketplace screen (GET /banners?placement=MARKETPLACE)
+  List<BannerModel> banners = [];
+  bool isBannersLoading = false;
 
   MarketplaceDetailsModel? marketplaceDetails;
   bool isDetailsLoading = false;
@@ -245,6 +250,63 @@ class MarketController extends GetxController {
       log("FEATURED FETCH ERROR: $e\n$st");
     } finally {
       isLoadingFeatured = false;
+      update();
+    }
+  }
+
+  /// Active MARKETPLACE ad banners, filtered by the signed-in user's type.
+  Future<void> fetchBanners() async {
+    try {
+      isBannersLoading = true;
+      update();
+
+      final query = <String, String>{
+        'placement': 'MARKETPLACE',
+        'limit': '10',
+        'track': 'true',
+      };
+      try {
+        final type = user.userType;
+        if (type != null && type.isNotEmpty) query['userType'] = type;
+      } catch (_) {
+        // `user` not initialised yet — fetch without the audience filter.
+      }
+
+      await ApiService.request(
+        endpoint: "/banners?${Uri(queryParameters: query).query}",
+        method: Api.GET,
+        requiresAuth: true,
+        onSuccess: (response) {
+          try {
+            final d = response.data;
+            dynamic list = d;
+            if (d is Map<String, dynamic>) {
+              list = d['data'] ?? d['banners'] ?? d['items'];
+              if (list is Map<String, dynamic>) {
+                list = list['banners'] ?? list['items'] ?? list['data'];
+              }
+            }
+            banners = (list is List ? list : [])
+                .whereType<Map>()
+                .map((e) => BannerModel.fromJson(Map<String, dynamic>.from(e)))
+                .where((b) => b.imageUrl.isNotEmpty)
+                .toList()
+              ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+          } catch (e, st) {
+            log("BANNER PARSE ERROR: $e\n$st");
+          }
+        },
+        onServerError: (status, message) {
+          log("BANNER SERVER ERROR $status: $message");
+        },
+        onError: (error) {
+          log("BANNER ERROR: $error");
+        },
+      );
+    } catch (e, st) {
+      log("BANNER FETCH ERROR: $e\n$st");
+    } finally {
+      isBannersLoading = false;
       update();
     }
   }

@@ -18,8 +18,66 @@ class MyListingsController extends GetxController {
 
   List<dynamic> listings = [];
 
-  int currentPage = 1;
-  int totalPages = 1;
+  /// True when the last listings fetch failed.
+  bool hasError = false;
+
+  /// Selected tab: "ACTIVE" (everything not sold) or "SOLD".
+  String statusFilter = "ACTIVE";
+
+  /// Local search over title and description.
+  String searchQuery = "";
+
+  /// Selected category chip: "ALL" or a category such as "TOYS".
+  String categoryFilter = "ALL";
+
+  /// Listing ids that have a request in progress.
+  final Set<int> busyIds = {};
+
+  int get soldCount => listings.where((e) => e["status"] == "SOLD").length;
+  int get activeCount => listings.length - soldCount;
+
+  /// Categories that appear in the user's listings, most used first.
+  List<String> get categories {
+    final counts = <String, int>{};
+    for (final e in listings) {
+      final c = (e["category"] ?? "").toString();
+      if (c.isNotEmpty) counts[c] = (counts[c] ?? 0) + 1;
+    }
+    return counts.keys.toList()
+      ..sort((a, b) => counts[b]!.compareTo(counts[a]!));
+  }
+
+  /// The chosen category, or "ALL" if no listing has it any more.
+  String get activeCategory =>
+      categories.contains(categoryFilter) ? categoryFilter : "ALL";
+
+  List<dynamic> get filteredListings {
+    final query = searchQuery.trim().toLowerCase();
+    final category = activeCategory;
+    return listings.where((e) {
+      final isSold = e["status"] == "SOLD";
+      if (statusFilter == "SOLD" ? !isSold : isSold) return false;
+      if (category != "ALL" && e["category"] != category) return false;
+      if (query.isEmpty) return true;
+      return (e["title"] ?? "").toString().toLowerCase().contains(query) ||
+          (e["description"] ?? "").toString().toLowerCase().contains(query);
+    }).toList();
+  }
+
+  void setStatusFilter(String value) {
+    statusFilter = value;
+    update();
+  }
+
+  void setCategoryFilter(String value) {
+    categoryFilter = value;
+    update();
+  }
+
+  void setSearchQuery(String value) {
+    searchQuery = value;
+    update();
+  }
 
   final titleController = TextEditingController();
   final descriptionController = TextEditingController();
@@ -45,35 +103,81 @@ class MyListingsController extends GetxController {
 
   @override
   void onInit() {
-    fetchMyListings();
+    refreshAll();
     super.onInit();
   }
 
+  Future<void> refreshAll() => fetchMyListings();
+
   // ── FETCH MY LISTINGS ────────────────────────────────────────────────────
-  Future<void> fetchMyListings({bool isRefresh = false}) async {
+  // Loads every page, so the Active / Sold tab counts cover all listings.
+  Future<void> fetchMyListings() async {
     try {
-      if (isRefresh) {
-        currentPage = 1;
-        listings.clear();
-      }
       isLoading = true;
+      hasError = false;
       update();
 
+      final List<dynamic> allListings = [];
+      int page = 1;
+      int totalPages = 1;
+      bool isPageLoaded = false;
+
+      do {
+        isPageLoaded = false;
+        await ApiService.request(
+          endpoint: "/marketplace/my-listings?page=$page&limit=20",
+          method: Api.GET,
+          onSuccess: (response) {
+            final data = response.data;
+            allListings.addAll(data["data"] ?? []);
+            totalPages = data["pagination"]?["totalPages"] ?? 1;
+            isPageLoaded = true;
+          },
+          onError: (error) => Fluttertoast.showToast(msg: error.toString()),
+        );
+        page++;
+      } while (isPageLoaded && page <= totalPages);
+
+      // Keep the previous list on screen if any page failed.
+      if (isPageLoaded) {
+        listings = allListings;
+      } else {
+        hasError = true;
+      }
+    } catch (e) {
+      hasError = true;
+      Fluttertoast.showToast(msg: e.toString());
+    } finally {
+      isLoading = false;
+      update();
+    }
+  }
+
+  // ── UPDATE STATUS (SOLD / ACTIVE) ────────────────────────────────────────
+  Future<void> updateListingStatus(int id, String status) async {
+    if (!busyIds.add(id)) return;
+    update();
+    try {
       await ApiService.request(
-        endpoint: "/marketplace/my-listings?page=$currentPage&limit=20",
-        method: Api.GET,
+        endpoint: "/marketplace/listings/$id/status",
+        method: Api.PATCH,
+        body: {"status": status},
         onSuccess: (response) {
-          final data = response.data;
-          listings = List<dynamic>.from(data["data"] ?? []);
-          totalPages = data["pagination"]?["totalPages"] ?? 1;
-          update();
+          final index = listings.indexWhere((e) => e["id"] == id);
+          if (index != -1) {
+            listings[index] = {
+              ...(listings[index] as Map<String, dynamic>),
+              "status": status,
+            };
+          }
+          Fluttertoast.showToast(msg: "Listing updated successfully".tr);
         },
         onError: (error) => Fluttertoast.showToast(msg: error.toString()),
       );
     } catch (e) {
       Fluttertoast.showToast(msg: e.toString());
     } finally {
-      isLoading = false;
+      busyIds.remove(id);
       update();
     }
   }
@@ -345,7 +449,7 @@ class MyListingsController extends GetxController {
         onSuccess: (response) async {
           log("UPDATE RESPONSE => ${response.data}");
           Fluttertoast.showToast(msg: "Listing updated successfully");
-          await fetchMyListings(isRefresh: true);
+          await fetchMyListings();
           Get.back();
         },
         onError: (error) {
@@ -364,18 +468,35 @@ class MyListingsController extends GetxController {
 
   // ── DELETE LISTING ───────────────────────────────────────────────────────
   Future<void> deleteListing(int id) async {
+    if (!busyIds.add(id)) return;
+    update();
     try {
       await ApiService.request(
         endpoint: "/marketplace/listings/$id",
         method: Api.DELETE,
         onSuccess: (response) {
           listings.removeWhere((e) => e["id"] == id);
-          update();
-          Fluttertoast.showToast(msg: "Listing deleted successfully");
+          Fluttertoast.showToast(msg: "Listing deleted successfully".tr);
         },
+        onError: (error) => Fluttertoast.showToast(msg: error.toString()),
       );
     } catch (e) {
       Fluttertoast.showToast(msg: e.toString());
+    } finally {
+      busyIds.remove(id);
+      update();
+    }
+  }
+
+  // ── OPEN FOR EDIT ────────────────────────────────────────────────────────
+  Future<void> prepareEdit(int id) async {
+    if (!busyIds.add(id)) return;
+    update();
+    try {
+      await getListingById(id);
+    } finally {
+      busyIds.remove(id);
+      update();
     }
   }
 
