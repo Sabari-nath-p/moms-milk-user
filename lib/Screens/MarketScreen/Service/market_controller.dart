@@ -289,7 +289,7 @@ class MarketController extends GetxController {
             banners = (list is List ? list : [])
                 .whereType<Map>()
                 .map((e) => BannerModel.fromJson(Map<String, dynamic>.from(e)))
-                .where((b) => b.imageUrl.isNotEmpty)
+                .where((b) => b.imageUrl.isNotEmpty || b.title.isNotEmpty)
                 .toList()
               ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
           } catch (e, st) {

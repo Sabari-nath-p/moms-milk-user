@@ -6,11 +6,11 @@ import 'package:get/get.dart';
 import 'package:mommilk_user/Models/BannerModel.dart';
 import 'package:mommilk_user/Models/MarketListingModel.dart';
 import 'package:mommilk_user/Screens/MarketScreen/ListingTypeSheet.dart';
+import 'package:mommilk_user/Screens/MarketScreen/market_animations.dart';
 import 'package:mommilk_user/Screens/MarketScreen/MyListingScreen.dart';
 import 'package:mommilk_user/Screens/MarketScreen/ProductDetailScreen.dart';
 import 'package:mommilk_user/Screens/MarketScreen/SellerProfileScreen.dart';
 import 'package:mommilk_user/Screens/MarketScreen/Service/market_controller.dart';
-import 'package:mommilk_user/theme/app_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class MarketScreen extends StatefulWidget {
@@ -53,10 +53,12 @@ class _MarketScreenState extends State<MarketScreen> {
   final PageController _bannerCtrl = PageController();
   int _bannerIndex = 0;
   Timer? _bannerTimer;
+  final Set<int> _shownIds = {}; // cards that already played their entrance
+  final Set<int> _likedIds = {}; // local only, no favorites API yet
 
   static const Color _red = Color(0xFFE8453C);
   static const Color _redLight = Color(0xFFFFF0EF);
-  static const Color _pageBg = Color(0xFFF7F1F1);
+  static const Color _pageBg = Color(0xFFFEF7F5);
 
   final List<String> _visibleCats = [
     'All',
@@ -182,35 +184,6 @@ class _MarketScreenState extends State<MarketScreen> {
     );
   }
 
-  Color _catColor(String apiVal) {
-    switch (apiVal) {
-      case 'MILK':
-        return AppTheme.primaryColor;
-      case 'TOYS':
-        return Color(0xFF7C3AED);
-      case 'CRADLES':
-        return Color(0xFF9333EA);
-      case 'STROLLERS':
-        return Color(0xFF2563EB);
-      case 'CLOTHING':
-        return Color(0xFFF59E0B);
-      case 'FEEDING':
-        return Color(0xFF10B981);
-      case 'BATH':
-        return Color(0xFF06B6D4);
-      case 'CAR_SEATS':
-        return Color(0xFFEF4444);
-      case 'SAFETY':
-        return Color(0xFF0EA5E9);
-      case 'BOOKS':
-        return Color(0xFFF97316);
-      case 'EDUCATIONAL':
-        return Color(0xFF8B5CF6);
-      default:
-        return Color(0xFF6B7280);
-    }
-  }
-
   Color _condColor(String c) {
     switch (c) {
       case 'NEW':
@@ -259,26 +232,32 @@ class _MarketScreenState extends State<MarketScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _pageBg,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => showListingTypeSheet(
-          context,
-          onListed: () => controller.fetchMarketplaceListings(
-            searchText: searchController.text.trim(),
-            category: _catApiValue(selectedCategory),
-            condition: selectedCondition ?? '',
-            minPriceVal: _priceRange.start.toInt(),
-            maxPriceVal: _priceRange.end.toInt() >= 50000
-                ? 0
-                : _priceRange.end.toInt(),
-            maxDistanceVal: _distanceFilterActive ? _maxDistance : 0,
-            sortByVal: _sortBy,
-            page: 1,
-            isRefresh: true,
+      floatingActionButton: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: Duration(milliseconds: 600),
+        curve: Curves.elasticOut,
+        builder: (_, v, child) => Transform.scale(scale: v, child: child),
+        child: FloatingActionButton(
+          onPressed: () => showListingTypeSheet(
+            context,
+            onListed: () => controller.fetchMarketplaceListings(
+              searchText: searchController.text.trim(),
+              category: _catApiValue(selectedCategory),
+              condition: selectedCondition ?? '',
+              minPriceVal: _priceRange.start.toInt(),
+              maxPriceVal: _priceRange.end.toInt() >= 50000
+                  ? 0
+                  : _priceRange.end.toInt(),
+              maxDistanceVal: _distanceFilterActive ? _maxDistance : 0,
+              sortByVal: _sortBy,
+              page: 1,
+              isRefresh: true,
+            ),
           ),
+          backgroundColor: _red,
+          shape: CircleBorder(),
+          child: Icon(Icons.add, color: Colors.white, size: 26.sp),
         ),
-        backgroundColor: _red,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-        child: Icon(Icons.add, color: Colors.white, size: 26.sp),
       ),
       body: SafeArea(
         child: GetBuilder<MarketController>(
@@ -290,16 +269,25 @@ class _MarketScreenState extends State<MarketScreen> {
               slivers: [
                 SliverToBoxAdapter(child: _appBar()),
                 SliverToBoxAdapter(child: _searchBar()),
-                SliverToBoxAdapter(child: _categoryBar()),
                 if (controller.banners.isNotEmpty)
                   SliverToBoxAdapter(child: _bannerCarousel()),
                 SliverToBoxAdapter(child: _resultHeader()),
+                SliverToBoxAdapter(
+                  child: Divider(
+                    height: 1,
+                    indent: 16.w,
+                    endIndent: 16.w,
+                    color: Color(0xFFEDE0E0),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: 12.h),
+                    child: _categoryBar(),
+                  ),
+                ),
                 if (controller.isLoading && controller.listings.isEmpty)
-                  SliverFillRemaining(
-                    child: Center(
-                      child: CircularProgressIndicator(color: _red),
-                    ),
-                  )
+                  SliverToBoxAdapter(child: SkeletonGrid())
                 else if (!controller.isLoading && controller.listings.isEmpty)
                   SliverFillRemaining(
                     child: Center(
@@ -313,15 +301,20 @@ class _MarketScreenState extends State<MarketScreen> {
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 0),
                     sliver: SliverGrid(
-                      delegate: SliverChildBuilderDelegate(
-                        (_, i) => _card(controller.listings[i]),
-                        childCount: controller.listings.length,
-                      ),
+                      delegate: SliverChildBuilderDelegate((_, i) {
+                        final p = controller.listings[i];
+                        return FadeSlideIn(
+                          key: ValueKey(p.id),
+                          animate: _shownIds.add(p.id),
+                          delay: Duration(milliseconds: (i % 4) * 80),
+                          child: PressableScale(child: _card(p)),
+                        );
+                      }, childCount: controller.listings.length),
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 2,
-                        crossAxisSpacing: 10.w,
-                        mainAxisSpacing: 10.h,
-                        mainAxisExtent: 245.h,
+                        crossAxisSpacing: 12.w,
+                        mainAxisSpacing: 18.h,
+                        mainAxisExtent: 205.h,
                       ),
                     ),
                   )
@@ -393,7 +386,7 @@ class _MarketScreenState extends State<MarketScreen> {
               ),
               SizedBox(height: 1.h),
               Text(
-                'Buy and sell pre-loved baby products'.tr,
+                'Buy and sell pre-loved & new products'.tr,
                 style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade500),
               ),
             ],
@@ -437,28 +430,23 @@ class _MarketScreenState extends State<MarketScreen> {
   );
 
   Widget _searchBar() => Padding(
-    padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 10.h),
-    child: Row(
-      children: [
-        Expanded(
-          child: Container(
-            height: 46.h,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12.r),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
-                ),
-              ],
-            ),
+    padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
+    child: Container(
+      height: 46.h,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: Color(0xFFF0E4E4)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
             child: TextField(
               controller: searchController,
               onSubmitted: (_) => _filter(),
               onChanged: (value) {
                 Future.delayed(Duration(milliseconds: 600), () {
+                  if (!mounted) return;
                   if (searchController.text.trim() == value.trim()) {
                     // Reset category to All when searching by text
                     if (value.trim().isNotEmpty && selectedCategory != 'All') {
@@ -468,73 +456,44 @@ class _MarketScreenState extends State<MarketScreen> {
                   }
                 });
               },
-              style: TextStyle(fontSize: 14.sp),
+              style: TextStyle(fontSize: 13.sp),
               decoration: InputDecoration(
                 border: InputBorder.none,
-                hintText: 'Search for baby products'.tr,
-                hintStyle: TextStyle(fontSize: 14.sp, color: Colors.grey.shade400),
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+                hintText: 'Search for products, brands and more...'.tr,
+                hintStyle: TextStyle(
+                  fontSize: 13.sp,
+                  color: Colors.grey.shade400,
+                ),
                 prefixIcon: Icon(
                   Icons.search,
-                  color: Colors.grey.shade400,
+                  color: Colors.grey.shade500,
                   size: 20.sp,
                 ),
                 contentPadding: EdgeInsets.symmetric(vertical: 14.h),
               ),
             ),
           ),
-        ),
-        SizedBox(width: 10.w),
-        GestureDetector(
-          onTap: _showFilter,
-          child: Stack(
-            children: [
-              Container(
-                width: 46.w,
-                height: 46.h,
-                decoration: BoxDecoration(
-                  color: _activeFilterCount > 0 ? _red : Colors.white,
-                  borderRadius: BorderRadius.circular(12.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 8,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Icon(
-                  Icons.tune,
-                  size: 20.sp,
-                  color: _activeFilterCount > 0 ? Colors.white : _red,
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _showFilter,
+            child: SizedBox(
+              width: 46.w,
+              height: 46.h,
+              child: Center(
+                child: Badge(
+                  isLabelVisible: _activeFilterCount > 0,
+                  label: Text('$_activeFilterCount'),
+                  backgroundColor: _red,
+                  child: Icon(Icons.tune, size: 20.sp, color: _red),
                 ),
               ),
-              if (_activeFilterCount > 0)
-                Positioned(
-                  top: 6.h,
-                  right: 6.w,
-                  child: Container(
-                    width: 16.w,
-                    height: 16.h,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: Text(
-                        '$_activeFilterCount',
-                        style: TextStyle(
-                          color: _red,
-                          fontSize: 9.sp,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 
@@ -894,77 +853,82 @@ class _MarketScreenState extends State<MarketScreen> {
     );
   }
 
+  IconData _catIcon(String cat) {
+    switch (cat) {
+      case 'All':
+        return Icons.apps_rounded;
+      case 'Cradles':
+        return Icons.crib_outlined;
+      case 'Toys':
+        return Icons.toys_outlined;
+      case 'Clothing':
+        return Icons.checkroom_outlined;
+      case 'Strollers':
+        return Icons.child_friendly_outlined;
+      default:
+        return Icons.more_horiz;
+    }
+  }
+
+  Widget _chip(String label, IconData icon, bool sel, VoidCallback onTap) =>
+      Padding(
+        padding: EdgeInsets.only(right: 8.w),
+        child: GestureDetector(
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: Duration(milliseconds: 250),
+            curve: Curves.easeOut,
+            padding: EdgeInsets.symmetric(horizontal: 12.w),
+            decoration: BoxDecoration(
+              boxShadow: [
+                BoxShadow(
+                  color: _red.withOpacity(sel ? 0.30 : 0),
+                  blurRadius: 8,
+                  offset: Offset(0, 3),
+                ),
+              ],
+              color: sel ? _red : Colors.white,
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(color: sel ? _red : Color(0xFFF0E4E4)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 15.sp, color: sel ? Colors.white : _red),
+                SizedBox(width: 5.w),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: sel ? Colors.white : Colors.black87,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12.sp,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
   Widget _categoryBar() => Padding(
-    padding: EdgeInsets.only(bottom: 10.h),
+    padding: EdgeInsets.only(bottom: 12.h),
     child: SizedBox(
       height: 36.h,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: 16.w),
         children: [
-          ..._visibleCats.map((cat) {
-            final sel = selectedCategory == cat;
-            return Padding(
-              padding: EdgeInsets.only(right: 8.w),
-              child: GestureDetector(
-                onTap: () {
-                  setState(() => selectedCategory = cat);
-                  controller.selectedCategory = _catApiValue(cat);
-                  _filter();
-                },
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 18.w),
-                  decoration: BoxDecoration(
-                    color: sel ? _red : _redLight,
-                    borderRadius: BorderRadius.circular(18.r),
-                    border: Border.all(
-                      color: sel ? _red : Color(0xFFEDD8D8),
-                      width: 1.w,
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    cat.tr,
-                    style: TextStyle(
-                      color: sel ? Colors.white : Colors.black87,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13.sp,
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }),
-          GestureDetector(
-            onTap: _showAllCats,
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 14.w),
-              decoration: BoxDecoration(
-                color: _redLight,
-                borderRadius: BorderRadius.circular(18.r),
-                border: Border.all(color: Color(0xFFEDD8D8), width: 1.w),
-              ),
-              alignment: Alignment.center,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'More'.tr,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13.sp,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  SizedBox(width: 2.w),
-                  Icon(
-                    Icons.keyboard_arrow_down,
-                    size: 16.sp,
-                    color: Colors.grey.shade600,
-                  ),
-                ],
-              ),
-            ),
+          for (final cat in _visibleCats)
+            _chip(cat.tr, _catIcon(cat), selectedCategory == cat, () {
+              setState(() => selectedCategory = cat);
+              controller.selectedCategory = _catApiValue(cat);
+              _filter();
+            }),
+          _chip(
+            'More'.tr,
+            Icons.more_horiz,
+            !_visibleCats.contains(selectedCategory),
+            _showAllCats,
           ),
         ],
       ),
@@ -1059,7 +1023,22 @@ class _MarketScreenState extends State<MarketScreen> {
               controller: _bannerCtrl,
               itemCount: banners.length,
               onPageChanged: (i) => setState(() => _bannerIndex = i),
-              itemBuilder: (_, i) => _bannerSlide(banners[i]),
+              itemBuilder: (_, i) => AnimatedBuilder(
+                animation: _bannerCtrl,
+                child: _bannerSlide(banners[i]),
+                builder: (_, child) {
+                  double page = _bannerIndex.toDouble();
+                  if (_bannerCtrl.hasClients &&
+                      _bannerCtrl.position.haveDimensions) {
+                    page = _bannerCtrl.page ?? page;
+                  }
+                  final d = (page - i).abs().clamp(0.0, 1.0);
+                  return Opacity(
+                    opacity: 1 - d * 0.4,
+                    child: Transform.scale(scale: 1 - d * 0.08, child: child),
+                  );
+                },
+              ),
             ),
           ),
           if (banners.length > 1) ...[
@@ -1087,13 +1066,27 @@ class _MarketScreenState extends State<MarketScreen> {
   }
 
   Future<void> _openBanner(BannerModel b) async {
-    final link = b.linkUrl;
-    if (link.isEmpty) return;
-    final uri = Uri.tryParse(link);
-    if (uri == null || !uri.hasScheme) return;
-    try {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {}
+    switch (b.targetType) {
+      case 'MARKETPLACE_LISTING':
+        final id = b.targetId;
+        if (id != null) Get.to(() => ProductDetailsScreen(listingId: id));
+        break;
+      case 'SCREEN':
+        if (b.actionUrl == '/marketplace/create') {
+          showListingTypeSheet(
+            context,
+            onListed: () => controller.refreshMarketplace(),
+          );
+        }
+        break;
+      case 'EXTERNAL_URL':
+        final uri = Uri.tryParse(b.actionUrl);
+        if (uri == null || !uri.hasScheme) return;
+        try {
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        } catch (_) {}
+        break;
+    }
   }
 
   Widget _bannerSlide(BannerModel b) => GestureDetector(
@@ -1101,61 +1094,88 @@ class _MarketScreenState extends State<MarketScreen> {
     child: Container(
       margin: EdgeInsets.symmetric(horizontal: 16.w),
       decoration: BoxDecoration(
-        color: Color(0xFFFCE4E4),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFF0EC), Color(0xFFFBD5D5)],
+        ),
         borderRadius: BorderRadius.circular(18.r),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.network(
-            b.imageUrl,
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => _placeholder(),
-          ),
-          if (b.title.isNotEmpty || b.subtitle.isNotEmpty)
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [Colors.black.withOpacity(0.45), Colors.transparent],
-                ),
-              ),
-              padding: EdgeInsets.all(16.w),
-              alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(
-                widthFactor: 0.6,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (b.title.isNotEmpty)
-                      Text(
-                        b.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.w800,
-                          height: 1.15,
-                        ),
-                      ),
-                    if (b.subtitle.isNotEmpty) ...[
-                      SizedBox(height: 4.h),
-                      Text(
-                        b.subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: Colors.white, fontSize: 12.sp),
-                      ),
-                    ],
-                  ],
+      child: LayoutBuilder(
+        builder: (_, box) => Stack(
+          children: [
+            // Image on the right, faded into the pink background
+            Positioned(
+              top: 0,
+              bottom: 0,
+              right: 0,
+              width: box.maxWidth * 0.55,
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (r) => LinearGradient(
+                  colors: [Colors.transparent, Colors.black],
+                  stops: [0.0, 0.35],
+                ).createShader(r),
+                child: Image.network(
+                  b.imageUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Icon(
+                    Icons.storefront_outlined,
+                    size: 70.sp,
+                    color: _red.withOpacity(0.35),
+                  ),
                 ),
               ),
             ),
-        ],
+            Positioned(
+              top: 0,
+              bottom: 0,
+              left: 16.w,
+              width: box.maxWidth * 0.56,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'MARKETPLACE'.tr,
+                    style: TextStyle(
+                      color: _red,
+                      fontSize: 9.sp,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    b.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Color(0xFF1F1A2E),
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w800,
+                      height: 1.15,
+                    ),
+                  ),
+                  if (b.subtitle.isNotEmpty) ...[
+                    SizedBox(height: 6.h),
+                    Text(
+                      b.subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.grey.shade700,
+                        fontSize: 11.sp,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -1327,274 +1347,218 @@ class _MarketScreenState extends State<MarketScreen> {
     );
   }
 
+  String _timeAgo(DateTime date) {
+    final diff = DateTime.now().difference(date);
+    if (diff.inDays < 1) return 'today'.tr;
+    if (diff.inDays == 1) return 'yesterday'.tr;
+    if (diff.inDays < 7) return '${diff.inDays} ${'days ago'.tr}';
+    return '${(diff.inDays / 7).round()} ${'weeks ago'.tr}';
+  }
+
+  String _money(num n) => n.round().toString().replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+    (_) => ',',
+  );
+
   Widget _card(MarketplaceListing p) {
     final img = p.images.isNotEmpty ? p.images.first.url : '';
-    final condColor = _condColor(p.condition);
-    final condLabel = _condLabel(p.condition);
-    final catApiVal = p.category.toUpperCase();
-    final badgeColor = _catColor(catApiVal);
-    final catBadgeLabel = p.category.toUpperCase().replaceAll('_', ' ');
-    final int? origPrice = p.originPrice;
-    final int? discPct = p.discountPercent;
-    final String? usedDur = p.usedDuration;
+    final bool isSold = p.status.toUpperCase() == 'SOLD';
+    final bool isFree = p.price <= 0;
+    // Sold and free items show no old price or discount
+    final int? origPrice = isSold || isFree ? null : p.originPrice;
+    final int? discPct = origPrice == null ? null : p.discountPercent;
+    final km = p.distanceKm;
+    final place = km != null && km < 1
+        ? 'Near you'.tr
+        : (p.placeName.isNotEmpty ? p.placeName : '—');
 
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () => Get.to(
         () => ProductDetailsScreen(listingId: p.id, distanceKm: p.distanceKm),
       ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16.r),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.07),
-              blurRadius: 10,
-              offset: Offset(0, 3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Image takes whatever height the text below leaves, so the card
+          // can't overflow on any screen size.
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14.r),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (img.isEmpty)
+                    _noPhoto()
+                  else
+                    _soldFilter(
+                      isSold,
+                      Image.network(
+                        img,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => _noPhoto(),
+                      ),
+                    ),
+                  Positioned(
+                    left: 0,
+                    bottom: 0,
+                    child: _priceTab(
+                      isSold
+                          ? 'Sold'.tr
+                          : isFree
+                          ? 'Free'.tr
+                          : '${p.currencySymbol}${_money(p.price)}',
+                      muted: isSold,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
+          ),
+          SizedBox(height: 7.h),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  p.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    color: isSold ? Color(0xFF6F6366) : Color(0xFF231B1D),
+                  ),
+                ),
+              ),
+              SizedBox(width: 6.w),
+              if (!isSold)
+                PopHeart(
+                  bare: true,
+                  liked: _likedIds.contains(p.id),
+                  color: _red,
+                  onTap: () => setState(
+                    () => _likedIds.contains(p.id)
+                        ? _likedIds.remove(p.id)
+                        : _likedIds.add(p.id),
+                  ),
+                ),
+            ],
+          ),
+          if (origPrice != null) ...[
+            SizedBox(height: 2.h),
+            Row(
               children: [
-                // FIX 2: No fullscreen dialog on card — just navigate to detail
-                ClipRRect(
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(16.r),
-                  ),
-                  child: SizedBox(
-                    height: 125.h,
-                    width: double.infinity,
-                    child: img.isNotEmpty
-                        ? Image.network(
-                            img,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => _placeholder(),
-                          )
-                        : _placeholder(),
-                  ),
-                ),
-                // Category badge — top left
-                Positioned(
-                  top: 9.h,
-                  left: 9.w,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 8.w,
-                      vertical: 4.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: badgeColor,
-                      borderRadius: BorderRadius.circular(6.r),
-                    ),
-                    child: Text(
-                      catBadgeLabel,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 9.sp,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.3,
-                      ),
+                Padding(
+                  padding: EdgeInsets.only(right: 7.w),
+                  child: Text(
+                    '${p.currencySymbol}${_money(origPrice)}',
+                    style: TextStyle(
+                      fontSize: 10.5.sp,
+                      color: Color(0xFF7A6D70),
+                      decoration: TextDecoration.lineThrough,
+                      decorationColor: Color(0xFF7A6D70),
                     ),
                   ),
                 ),
-                // Heart — top right (visual only until a favorites API exists)
-                Positioned(
-                  top: 8.h,
-                  right: 8.w,
-                  child: Container(
-                    width: 28.w,
-                    height: 28.w,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.10),
-                          blurRadius: 4,
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      Icons.favorite_border,
-                      size: 16.sp,
-                      color: Colors.black87,
+                if (discPct != null)
+                  Text(
+                    '$discPct% ${'off'.tr}',
+                    style: TextStyle(
+                      fontSize: 10.5.sp,
+                      color: Color(0xFF17814A),
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                ),
-                // FIX 1: Condition badge — bottom left inside photo
-                Positioned(
-                  bottom: 8.h,
-                  left: 9.w,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 7.w,
-                      vertical: 3.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: condColor.withOpacity(0.85),
-                      borderRadius: BorderRadius.circular(5.r),
-                    ),
-                    child: Text(
-                      condLabel,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 9.sp,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
               ],
             ),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(10.w, 8.h, 10.w, 8.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      p.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.black,
-                        height: 1.25.h,
-                      ),
-                    ),
-                    SizedBox(height: 5.h),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text(
-                          '${p.currencySymbol}${p.price}',
-                          style: TextStyle(
-                            color: _red,
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        SizedBox(width: 5.w),
-                        if (origPrice != null)
-                          Text(
-                            '${p.currencySymbol}${origPrice!}',
-                            style: TextStyle(
-                              color: Colors.grey.shade400,
-                              fontSize: 11.sp,
-                              decoration: TextDecoration.lineThrough,
-                              decorationColor: Colors.grey.shade400,
-                            ),
-                          ),
-                        SizedBox(width: 4.w),
-                        if (discPct != null)
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 5.w,
-                              vertical: 2.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Color(0xFFDCFCE7),
-                              borderRadius: BorderRadius.circular(4.r),
-                            ),
-                            child: Text(
-                              '$discPct% OFF',
-                              style: TextStyle(
-                                color: Color(0xFF16A34A),
-                                fontSize: 9.sp,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    SizedBox(height: 5.h),
-                    if (usedDur != null)
-                      Padding(
-                        padding: EdgeInsets.only(bottom: 4.h),
-                        child: Text(
-                          '${'Used'.tr} $usedDur',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 10.sp,
-                            color: Colors.grey.shade500,
-                          ),
-                        ),
-                      ),
-                    SizedBox(height: 2.h),
-                    // Tapping the seller name opens their public profile —
-                    // its own GestureDetector wins the tap over the card's
-                    // outer one, so this doesn't also open the product.
-                    GestureDetector(
-                      onTap: () =>
-                          Get.to(() => SellerProfileScreen(userId: p.userId)),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 10.r,
-                            backgroundColor: _red.withOpacity(0.15),
-                            child: Text(
-                              p.user.name.isNotEmpty
-                                  ? p.user.name[0].toUpperCase()
-                                  : 'U',
-                              style: TextStyle(
-                                fontSize: 9.sp,
-                                fontWeight: FontWeight.w700,
-                                color: _red,
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 4.w),
-                          Flexible(
-                            child: Text(
-                              p.user.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11.sp,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.black87,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 5.h),
-                    Row(
-                      children: [
-                        Icon(Icons.location_on, size: 12.sp, color: _red),
-                        SizedBox(width: 3.w),
-                        Flexible(
-                          child: Text(
-                            [
-                              p.placeName.isNotEmpty ? p.placeName : '—',
-                              if (p.distanceKm != null)
-                                p.distanceKm! < 10
-                                    ? '${p.distanceKm!.toStringAsFixed(1)} km'
-                                    : '${p.distanceKm!.round()} km',
-                            ].join(' · '),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10.sp,
-                              color: Colors.grey.shade600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+          ],
+          SizedBox(height: 3.h),
+          Text(
+            '$place, ${_timeAgo(p.createdAt)}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 10.sp, color: Color(0xFF6F6366)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _noPhoto() => Container(
+    color: Color(0xFFF5E6E5),
+    alignment: Alignment.center,
+    child: Text(
+      'No photo yet'.tr,
+      style: TextStyle(fontSize: 10.sp, color: Color(0xFF6F6366)),
+    ),
+  );
+
+  // Washed-out greyscale for sold items
+  Widget _soldFilter(bool sold, Widget child) => sold
+      ? Opacity(
+          opacity: 0.55,
+          child: ColorFiltered(
+            colorFilter: ColorFilter.matrix(<double>[
+              0.2126,
+              0.7152,
+              0.0722,
+              0,
+              0,
+              0.2126,
+              0.7152,
+              0.0722,
+              0,
+              0,
+              0.2126,
+              0.7152,
+              0.0722,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+            ]),
+            child: child,
+          ),
+        )
+      : child;
+
+  // Price tab cut into the bottom-left of the image. It is painted in the page
+  // colour, with a curved corner above it and to its right.
+  Widget _priceTab(String price, {bool muted = false}) {
+    final double r = 11.r;
+    Widget curve() =>
+        CustomPaint(size: Size(r, r), painter: _CurvePainter(_pageBg));
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            curve(),
+            Container(
+              padding: EdgeInsets.fromLTRB(0, 5.h, 10.w, 0),
+              decoration: BoxDecoration(
+                color: _pageBg,
+                borderRadius: BorderRadius.only(topRight: Radius.circular(r)),
+              ),
+              child: Text(
+                price,
+                style: TextStyle(
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w800,
+                  color: muted ? Color(0xFF6F6366) : Color(0xFF231B1D),
                 ),
               ),
             ),
           ],
         ),
-      ),
+        curve(),
+      ],
     );
   }
 
@@ -1889,3 +1853,23 @@ Widget _placeholder() => Container(
     child: Icon(Icons.image_outlined, size: 30.sp, color: Colors.grey.shade400),
   ),
 );
+
+/// Fills the bottom-left corner of its box, leaving a concave quarter circle.
+class _CurvePainter extends CustomPainter {
+  final Color color;
+  const _CurvePainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(0, size.height)
+      ..lineTo(size.width, size.height)
+      ..arcToPoint(Offset.zero, radius: Radius.circular(size.width))
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_CurvePainter old) => old.color != color;
+}
