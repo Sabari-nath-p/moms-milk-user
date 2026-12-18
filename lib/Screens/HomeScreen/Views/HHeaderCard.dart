@@ -16,7 +16,7 @@
 //       builder:
 //           (controller) => Container(
 //             padding: EdgeInsets.all(24.w),
-//             // margin: EdgeInsets.all(10),
+//             // margin: EdgeInsets.all(10.w),
 //             decoration: BoxDecoration(
 //               gradient: AppTheme.CardGradient,
 //               borderRadius: BorderRadius.circular(24.r),

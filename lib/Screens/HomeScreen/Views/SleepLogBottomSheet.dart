@@ -48,8 +48,7 @@ class _SleepLogBottomSheetState extends State<SleepLogBottomSheet> {
             left: 24.w,
             right: 24.w,
             top: 24.h,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 24.h,
-          ),
+            bottom: MediaQuery.of(context).viewInsets.bottom + 24.h,),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -117,7 +116,7 @@ class _SleepLogBottomSheetState extends State<SleepLogBottomSheet> {
                   ],
                 ),
 
-                //  SizedBox(height: 16),
+                //  SizedBox(height: 16.h),
 
                 // Sleep Quality Selection
                 // Text(
@@ -127,7 +126,7 @@ class _SleepLogBottomSheetState extends State<SleepLogBottomSheet> {
                 //   ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                 // ),
 
-                // SizedBox(height: 12),
+                // SizedBox(height: 12.h),
 
                 // Row(
                 //   children:
@@ -135,7 +134,7 @@ class _SleepLogBottomSheetState extends State<SleepLogBottomSheet> {
                 //         final isSelected = selectedSleepQuality == quality;
                 //         return Expanded(
                 //           child: Padding(
-                //             padding: EdgeInsets.only(right: 8),
+                //             padding: EdgeInsets.only(right: 8.w),
                 //             child: FilterChip(
                 //               label: SizedBox(
                 //                 width: double.infinity,

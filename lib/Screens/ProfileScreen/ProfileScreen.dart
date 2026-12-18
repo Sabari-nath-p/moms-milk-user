@@ -100,8 +100,7 @@ Widget _buildUserCard(BuildContext context) {
         Padding(
           padding:  EdgeInsets.symmetric(
             horizontal: 20.w,
-            vertical: 28.h,
-          ),
+            vertical: 28.h,),
           child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -238,7 +237,7 @@ Widget _buildUserCard(BuildContext context) {
               context,
               'My Listings'.tr,
               'Manage your marketplace items'.tr,
-              Icons.inventory_2_outlined,
+              Icons.sell_outlined,
               () {
                 Get.to(() => MyListingsScreen());
               },
@@ -262,7 +261,7 @@ Widget _buildUserCard(BuildContext context) {
             //   Icons.notifications,
             //   () => _showNotificationSettings(context),
             // ),
-            //  Divider(height: 24),
+            //  Divider(height: 24.h),
             _buildSettingItem(
               context,
               'Privacy & Security'.tr,
@@ -540,8 +539,7 @@ Widget _buildUserCard(BuildContext context) {
             20.w,
             0,
             20.w,
-            MediaQuery.of(context).viewInsets.bottom + 20.h,
-          ),
+            MediaQuery.of(context).viewInsets.bottom + 20.h,),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

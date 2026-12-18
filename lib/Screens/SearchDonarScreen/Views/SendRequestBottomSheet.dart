@@ -163,7 +163,7 @@ class _SendRequestBottomSheetState extends State<SendRequestBottomSheet> {
                       Unit(name: 'oz', conversionFactorToMl: 29.5735),
                       Unit(name: 'ml', conversionFactorToMl: 1.0),
                     ],
-                    // icon: FaIcon(FontAwesomeIcons.bottleDroplet, size: 12),
+                    // icon: FaIcon(FontAwesomeIcons.bottleDroplet, size: 12.sp),
                   ),
                   if (false)
                     TextField(

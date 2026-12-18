@@ -199,56 +199,78 @@ class MarketController extends GetxController {
     update();
   }
 
-  /// GET /marketplace/listings?isFeatured=true&page=1&limit=4 — powers the
-  /// Home tab's "Featured Products" section, which only ever renders the
-  /// first 4 results (see HomeMarketScreen's `.take(4)`). Requesting 20 and
-  /// discarding 16 of them was pure wasted work on a slow endpoint — the
-  /// smaller `limit` cuts down what the backend has to query/compute
-  /// (e.g. per-row distance) and send back.
+  /// Featured products: the user's own zipcode comes first. If that area has
+  /// fewer than [limit] featured listings, the rest is filled with featured
+  /// listings from anywhere else (no duplicates).
   Future<void> fetchFeaturedListings({int page = 1, int limit = 4}) async {
     try {
       isLoadingFeatured = true;
       update();
 
-      final queryParams = <String, String>{
-        "isFeatured": "true",
-        "page": page.toString(),
-        "limit": limit.toString(),
-      };
-
       final zipcode = (user.zipcode ?? '').trim();
-      final endpoint = zipcode.isNotEmpty
-          ? "/marketplace/listings?zipcode=$zipcode&${Uri(queryParameters: queryParams).query}"
-          : "/marketplace/listings?${Uri(queryParameters: queryParams).query}";
+      final result = <MarketplaceListing>[];
 
-      await ApiService.request(
-        endpoint: endpoint,
-        method: Api.GET,
-        requiresAuth: true,
-        onSuccess: (response) {
-          try {
-            final jsonData = response.data;
-            final List<dynamic> data = jsonData["data"] ?? [];
-            featuredListings = data
-                .map((e) => MarketplaceListing.fromJson(e))
-                .toList();
-          } catch (e, st) {
-            log("FEATURED PARSE ERROR: $e\n$st");
-          }
-        },
-        onServerError: (status, message) {
-          log("FEATURED SERVER ERROR $status: $message");
-        },
-        onError: (error) {
-          log("FEATURED ERROR: $error");
-        },
-      );
+      if (zipcode.isNotEmpty) {
+        result.addAll(
+          await _requestFeatured(page: page, limit: limit, zipcode: zipcode),
+        );
+      }
+
+      if (result.length < limit) {
+        // Ask for extra so duplicates of the local ones can be dropped.
+        final others = await _requestFeatured(
+          page: 1,
+          limit: limit + result.length,
+        );
+        final seen = result.map((e) => e.id).toSet();
+        for (final item in others) {
+          if (result.length >= limit) break;
+          if (seen.add(item.id)) result.add(item);
+        }
+      }
+
+      featuredListings = result;
     } catch (e, st) {
       log("FEATURED FETCH ERROR: $e\n$st");
     } finally {
       isLoadingFeatured = false;
       update();
     }
+  }
+
+  Future<List<MarketplaceListing>> _requestFeatured({
+    required int page,
+    required int limit,
+    String? zipcode,
+  }) async {
+    var items = <MarketplaceListing>[];
+    final queryParams = <String, String>{
+      "isFeatured": "true",
+      "page": page.toString(),
+      "limit": limit.toString(),
+      if (zipcode != null && zipcode.isNotEmpty) "zipcode": zipcode,
+    };
+    await ApiService.request(
+      endpoint:
+          "/marketplace/listings?${Uri(queryParameters: queryParams).query}",
+      method: Api.GET,
+      requiresAuth: true,
+      onSuccess: (response) {
+        try {
+          final List<dynamic> data = response.data["data"] ?? [];
+          items = data.map((e) => MarketplaceListing.fromJson(e)).toList();
+        } catch (e, st) {
+          log("FEATURED PARSE ERROR: $e\n$st");
+        }
+      },
+      onServerError: (status, message) {
+        log("FEATURED SERVER ERROR $status: $message");
+      },
+      onError: (error) {
+        log("FEATURED ERROR: $error");
+      },
+    );
+    return items;
   }
 
   /// Active MARKETPLACE ad banners, filtered by the signed-in user's type.

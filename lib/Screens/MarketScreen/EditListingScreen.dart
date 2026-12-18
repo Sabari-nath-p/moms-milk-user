@@ -509,8 +509,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
                           child: Container(
                             padding: EdgeInsets.symmetric(
                               horizontal: 8.w,
-                              vertical: 4.h,
-                            ),
+                              vertical: 4.h,),
                             decoration: BoxDecoration(
                               color: Colors.black45,
                               borderRadius: BorderRadius.circular(10.r),

@@ -325,8 +325,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 child: Container(
                   margin: EdgeInsets.symmetric(
                     horizontal: 40.w,
-                    vertical: 30.h,
-                  ),
+                    vertical: 30.h,),
                   height: 60.h,
                   decoration: BoxDecoration(
                     color: Colors.black,

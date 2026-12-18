@@ -277,8 +277,7 @@ class _CartScreenState extends State<CartScreen> {
         16.w,
         12.h,
         16.w,
-        12.h + MediaQuery.of(context).padding.bottom,
-      ),
+        12.h + MediaQuery.of(context).padding.bottom,),
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border(top: BorderSide(color: _kBorder)),

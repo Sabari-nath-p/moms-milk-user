@@ -29,25 +29,25 @@ class ActivityTimeLineBody extends StatelessWidget {
         DatePicker(
           DateTime.now().subtract(Duration(days: 45)),
           controller: tcltr.dateController,
-          height: 100,
+          height: 100.h,
           daysCount: 90,
           initialSelectedDate: DateTime.now(),
           selectionColor: AppTheme.primaryColor,
           selectedTextColor: Colors.white,
           dateTextStyle: TextStyle(
-            fontSize: 20,
+            fontSize: 20.sp,
             fontWeight: FontWeight.w600,
             color: Colors.grey,
             height: 1.2, // line height fixed
           ),
           dayTextStyle: TextStyle(
-            fontSize: 10,
+            fontSize: 10.sp,
             fontWeight: FontWeight.w500,
             color: Colors.grey,
             height: 1.2,
           ),
           monthTextStyle: TextStyle(
-            fontSize: 10,
+            fontSize: 10.sp,
             fontWeight: FontWeight.w500,
             color: Colors.grey,
             height: 1.2,
@@ -60,7 +60,7 @@ class ActivityTimeLineBody extends StatelessWidget {
         
         // Statistics Cards
         _buildStatisticsSection(),
-        SizedBox(height: 15,),
+        SizedBox(height: 15.h,),
 
         // Filter Chips
         _buildFilterChips(),
@@ -85,14 +85,14 @@ class ActivityTimeLineBody extends StatelessWidget {
                       children: [
                         Icon(
                           Icons.event_busy,
-                          size: 80,
+                          size: 80.sp,
                           color: Colors.grey.shade400,
                         ),
-                        SizedBox(height: 16),
+                        SizedBox(height: 16.h),
                         Text(
                           'No activities for this day'.tr,
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: 16.sp,
                             color: Colors.grey.shade600,
                             height: 1.3, // fixed line height
                           ),
@@ -118,7 +118,7 @@ class ActivityTimeLineBody extends StatelessWidget {
                     oppositeContentsBuilder: (context, index) {
                       final item = __.filteredTimeDataList[index];
                       return Padding(
-                        padding: EdgeInsets.only(right: 8.0),
+                        padding: EdgeInsets.only(right: 8.0.w),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -126,7 +126,7 @@ class ActivityTimeLineBody extends StatelessWidget {
                             Text(
                               DateFormat("hh:mm").format(item.dateTime),
                               style: TextStyle(
-                                fontSize: 16,
+                                fontSize: 16.sp,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.grey.shade700,
                                 height: 1.2,
@@ -135,7 +135,7 @@ class ActivityTimeLineBody extends StatelessWidget {
                             Text(
                               DateFormat("a").format(item.dateTime),
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: 12.sp,
                                 color: Colors.grey.shade500,
                                 height: 1.2,
                               ),
@@ -164,7 +164,7 @@ class ActivityTimeLineBody extends StatelessWidget {
    
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -180,7 +180,7 @@ class ActivityTimeLineBody extends StatelessWidget {
                   Colors.orange.shade400,
                 ),
               ),
-              SizedBox(width: 8),
+              SizedBox(width: 8.w),
               Expanded(
                 child: _buildStatCard(
                   Icons.baby_changing_station,
@@ -189,7 +189,7 @@ class ActivityTimeLineBody extends StatelessWidget {
                   Colors.blue.shade400,
                 ),
               ),
-              SizedBox(width: 8),
+              SizedBox(width: 8.w),
               Expanded(
                 child: _buildStatCard(
                   Icons.bedtime,
@@ -213,22 +213,22 @@ class ActivityTimeLineBody extends StatelessWidget {
     Color color,
   ) {
     return Container(
-      padding: EdgeInsets.all(12),
+      padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
         color: color.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: color.withOpacity(0.3)),
       ),
       child: Column(
         children: [
           icon is IconData
-              ? Icon(icon, color: color, size: 24)
-              : FaIcon(icon as FaIconData, color: color, size: 24),
-          SizedBox(height: 4),
+              ? Icon(icon, color: color, size: 24.sp)
+              : FaIcon(icon as FaIconData, color: color, size: 24.sp),
+          SizedBox(height: 4.h),
           Text(
             value,
             style: TextStyle(
-              fontSize: 16,
+              fontSize: 16.sp,
               fontWeight: FontWeight.bold,
               color: color,
               height: 1.2,
@@ -237,7 +237,7 @@ class ActivityTimeLineBody extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: 11.sp,
               color: Colors.black,
               fontWeight: FontWeight.w500,
               height: 1.2,
@@ -257,21 +257,21 @@ class ActivityTimeLineBody extends StatelessWidget {
        
             // 👶 Baby Name Title
           Padding(
-            padding:  EdgeInsets.only(left: 20),
+            padding:  EdgeInsets.only(left: 20.w),
             child: Text(
              baby != null
                   ? "${baby.name} ${'Log'.tr}"
                   : "Baby Activity Summary".tr,
               style: TextStyle(
-                fontSize: 18,
+                fontSize: 18.sp,
                 fontWeight: FontWeight.w600,
                 height: 1.3,
               ),
             ),
           ),
-          SizedBox(height: 10,),
+          SizedBox(height: 10.h,),
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
             child: Row(
               children: [
                 
@@ -282,7 +282,7 @@ class ActivityTimeLineBody extends StatelessWidget {
                   tcltr.showFeeding.value,
                   () => tcltr.toggleFilter('feeding'),
                 ),
-                SizedBox(width: 8),
+                SizedBox(width: 8.w),
                 _buildFilterChip(
                   'Diaper'.tr,
                   Icons.baby_changing_station,
@@ -290,7 +290,7 @@ class ActivityTimeLineBody extends StatelessWidget {
                   tcltr.showDiaper.value,
                   () => tcltr.toggleFilter('diaper'),
                 ),
-                SizedBox(width: 8),
+                SizedBox(width: 8.w),
                 _buildFilterChip(
                   'Sleep'.tr,
                   FontAwesomeIcons.moon,
@@ -318,28 +318,28 @@ class ActivityTimeLineBody extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: Duration(milliseconds: 200),
-          padding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+          padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 4.w),
           decoration: BoxDecoration(
             color: isSelected ? color : color.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(20.r),
             border: Border.all(color: color, width: isSelected ? 2 : 1),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               icon is IconData
-                  ? Icon(icon, size: 16, color: isSelected ? Colors.white : color)
+                  ? Icon(icon, size: 16.sp, color: isSelected ? Colors.white : color)
                   : FaIcon(
                       icon as FaIconData,
-                      size: 16,
+                      size: 16.sp,
                       color: isSelected ? Colors.white : color,
                     ),
-              SizedBox(width: 4),
+              SizedBox(width: 4.w),
               Flexible(
                 child: Text(
                   label,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 11.sp,
                     fontWeight: FontWeight.w600,
                     color: isSelected ? Colors.white : color,
                     height: 1.2,
@@ -362,36 +362,36 @@ class ActivityTimeLineBody extends StatelessWidget {
     return GestureDetector(
       // onTap: () => _showActivityDetails(context, item),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+        padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 12.h),
         child: Container(
           decoration: BoxDecoration(
             color: item.color.withOpacity(0.08),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(16.r),
             border: Border.all(color: item.color.withOpacity(0.2), width: 1),
           ),
           child: Padding(
-            padding: EdgeInsets.all(16),
+            padding: EdgeInsets.all(16.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     Container(
-                      padding: EdgeInsets.all(6),
+                      padding: EdgeInsets.all(6.w),
                       decoration: BoxDecoration(
                         color: item.color.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(8.r),
                       ),
                       child: item.icon is IconData
-                          ? Icon(item.icon, size: 16, color: item.color)
-                          : FaIcon(item.icon, size: 16, color: item.color),
+                          ? Icon(item.icon, size: 16.sp, color: item.color)
+                          : FaIcon(item.icon, size: 16.sp, color: item.color),
                     ),
-                    SizedBox(width: 12),
+                    SizedBox(width: 12.w),
                     Expanded(
                       child: Text(
                         item.activity,
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: 15.sp,
                           fontWeight: FontWeight.w600,
                           color: Colors.black,
                           height: 1.3, // fix overlap
@@ -403,11 +403,11 @@ class ActivityTimeLineBody extends StatelessWidget {
                   ],
                 ),
                 if (item.descirpiton.isNotEmpty) ...[
-                  SizedBox(height: 10),
+                  SizedBox(height: 10.h),
                   Text(
                     item.descirpiton,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 13.sp,
                       color: Colors.black,
                       height: 1.4, // fix overlap
                     ),
@@ -431,37 +431,37 @@ class ActivityTimeLineBody extends StatelessWidget {
           (context) => Container(
             decoration: BoxDecoration(
               color: Theme.of(context).scaffoldBackgroundColor,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
             ),
-            padding: EdgeInsets.all(24),
+            padding: EdgeInsets.all(24.w),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Center(
                   child: Container(
-                    width: 40,
-                    height: 4,
+                    width: 40.w,
+                    height: 4.h,
                     decoration: BoxDecoration(
                       color: Colors.grey.shade300,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(2.r),
                     ),
                   ),
                 ),
-                SizedBox(height: 20),
+                SizedBox(height: 20.h),
                 Row(
                   children: [
                     Container(
-                      padding: EdgeInsets.all(12),
+                      padding: EdgeInsets.all(12.w),
                       decoration: BoxDecoration(
                         color: item.color.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: item.icon is IconData
-                          ? Icon(item.icon, color: item.color, size: 28)
-                          : FaIcon(item.icon, color: item.color, size: 28),
+                          ? Icon(item.icon, color: item.color, size: 28.sp)
+                          : FaIcon(item.icon, color: item.color, size: 28.sp),
                     ),
-                    SizedBox(width: 16),
+                    SizedBox(width: 16.w),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -469,19 +469,19 @@ class ActivityTimeLineBody extends StatelessWidget {
                           Text(
                             item.activity,
                             style: TextStyle(
-                              fontSize: 20,
+                              fontSize: 20.sp,
                               fontWeight: FontWeight.bold,
                               height: 1.3,
                             ),
                           ),
-                          SizedBox(height: 4),
+                          SizedBox(height: 4.h),
                           Text(
                             DateFormat(
                               "MMMM dd, yyyy 'at' hh:mm a",
                             ).format(item.dateTime),
                             style: TextStyle(
                               color: Colors.white.withOpacity(.7),
-                              fontSize: 14,
+                              fontSize: 14.sp,
                               height: 1.2,
                             ),
                           ),
@@ -491,21 +491,21 @@ class ActivityTimeLineBody extends StatelessWidget {
                   ],
                 ),
                 if (item.descirpiton.isNotEmpty) ...[
-                  SizedBox(height: 24),
+                  SizedBox(height: 24.h),
                   Text(
                     'Details'.tr,
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 16.sp,
                       fontWeight: FontWeight.bold,
                       color: Colors.white.withOpacity(.7),
                       height: 1.3,
                     ),
                   ),
-                  SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   Text(
                     item.descirpiton,
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: 15.sp,
                       color: Colors.white.withOpacity(.7),
                       height: 1.4,
                     ),
@@ -513,7 +513,7 @@ class ActivityTimeLineBody extends StatelessWidget {
                     overflow: TextOverflow.visible,
                   ),
                 ],
-                SizedBox(height: 24),
+                SizedBox(height: 24.h),
               ],
             ),
           ),

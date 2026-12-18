@@ -58,28 +58,28 @@ class HDashboardHome extends StatelessWidget {
         child: SafeArea(
           bottom: false,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildTopBar(context),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 _buildGreetingCard(context),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 _isDonor
                     ? _buildDonorSummaryCard(context, dctrl)
                     : _buildBuyerRequestsCard(context, dctrl),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 _isDonor
                     ? _buildAddProductBanner(context)
                     : _buildRequestMilkBanner(context),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 _buildQuickActionsGrid(context),
 
                 if (_isDonor) _buildMarketplaceSearchCard(context),
-                if (_isDonor) const SizedBox(height: 16),
+                if (_isDonor) SizedBox(height: 16.h),
                 _buildRecentRequestsCard(context, dctrl),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 _isDonor
                     ? _buildRecentAcceptancesCard(context, dctrl)
                     : _buildMarketplaceBrowseCard(context),
@@ -97,8 +97,8 @@ class HDashboardHome extends StatelessWidget {
   Widget _buildTopBar(BuildContext context) {
     return Row(
       children: [
-        Icon(Icons.favorite, color: AppTheme.primaryColor, size: 26),
-        const SizedBox(width: 8),
+        Icon(Icons.favorite, color: AppTheme.primaryColor, size: 26.sp),
+        SizedBox(width: 8.w),
         Text(
           "Mom's Milk".tr,
           style: Theme.of(context).textTheme.headlineLarge?.copyWith(
@@ -113,14 +113,14 @@ class HDashboardHome extends StatelessWidget {
             Icon(
               Icons.notifications_none,
               color: AppTheme.textPrimaryColor,
-              size: 26,
+              size: 26.sp,
             ),
             Positioned(
               right: -1,
               top: -1,
               child: Container(
-                width: 8,
-                height: 8,
+                width: 8.w,
+                height: 8.w,
                 decoration: BoxDecoration(
                   color: AppTheme.errorColor,
                   shape: BoxShape.circle,
@@ -198,8 +198,7 @@ class HDashboardHome extends StatelessWidget {
                   child: Container(
                     padding: EdgeInsets.symmetric(
                       horizontal: 14.w,
-                      vertical: 7.h,
-                    ),
+                      vertical: 7.h,),
                     decoration: BoxDecoration(
                       color: AppTheme.cardGradientStart,
                       borderRadius: BorderRadius.circular(20.r),
@@ -263,15 +262,15 @@ class HDashboardHome extends StatelessWidget {
                 padding: EdgeInsets.all(8.w),
                 decoration: BoxDecoration(
                   color: AppTheme.cardGradientStart,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Icon(
                   leadingIcon,
                   color: AppTheme.primaryColor,
-                  size: 18,
+                  size: 18.sp,
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: 10.w),
               Expanded(
                 child: Text(
                   title,
@@ -285,7 +284,7 @@ class HDashboardHome extends StatelessWidget {
                 _pillLink(actionLabel, onTap: onActionTap),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
           child,
         ],
       ),
@@ -296,10 +295,10 @@ class HDashboardHome extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7),
+        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
         decoration: BoxDecoration(
           color: AppTheme.cardGradientStart,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(20.r),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -313,7 +312,7 @@ class HDashboardHome extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 1),
-            Icon(Icons.chevron_right, color: AppTheme.primaryColor, size: 14),
+            Icon(Icons.chevron_right, color: AppTheme.primaryColor, size: 14.sp),
           ],
         ),
       ),
@@ -454,7 +453,7 @@ class HDashboardHome extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: 4.h),
           Text(
             label,
             textAlign: TextAlign.center,
@@ -465,10 +464,10 @@ class HDashboardHome extends StatelessWidget {
               height: 1.h,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h),
           isFa
-              ? FaIcon(icon as FaIconData, color: color, size: 18)
-              : Icon(icon as IconData, color: color, size: 20),
+              ? FaIcon(icon as FaIconData, color: color, size: 18.sp)
+              : Icon(icon as IconData, color: color, size: 20.sp),
         ],
       ),
     );
@@ -527,7 +526,7 @@ class HDashboardHome extends StatelessWidget {
               gradient: AppTheme.buttonCardGradient,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: Colors.white, size: 22),
+            child: Icon(icon, color: Colors.white, size: 22.sp),
           ),
           SizedBox(width: 14.w),
           Expanded(
@@ -558,7 +557,7 @@ class HDashboardHome extends StatelessWidget {
             ),
             child: TextButton.icon(
               onPressed: onPressed,
-              icon: const Icon(Icons.add, color: Colors.white, size: 16),
+              icon: Icon(Icons.add, color: Colors.white, size: 16.sp),
               label: Text(
                 buttonLabel,
                 style: const TextStyle(
@@ -567,7 +566,7 @@ class HDashboardHome extends StatelessWidget {
                 ),
               ),
               style: TextButton.styleFrom(
-                padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8.h),
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
               ),
             ),
           ),
@@ -749,10 +748,10 @@ class HDashboardHome extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: EdgeInsets.all(10.w),
                 decoration: BoxDecoration(
                   color: AppTheme.cardGradientStart,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Icon(
                   Icons.storefront_outlined,
@@ -760,7 +759,7 @@ class HDashboardHome extends StatelessWidget {
                   size: 20.sp,
                 ),
               ),
-              const SizedBox(width: 5),
+              SizedBox(width: 5.w),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -792,7 +791,7 @@ class HDashboardHome extends StatelessWidget {
             // the Filters bottom sheet immediately — same sheet as the tune
             // icon on the Marketplace tab itself.
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14.h),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -829,20 +828,20 @@ class HDashboardHome extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(right: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+        margin: EdgeInsets.only(right: 8.w),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 9.h),
         decoration: BoxDecoration(
           color: selected
               ? Color(0xFFE11D48).withOpacity(0.8)
               : AppTheme.cardGradientStart,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(20.r),
         ),
         child: Text(
           label,
           style: TextStyle(
             color: selected ? Colors.white : AppTheme.textPrimaryColor,
             fontWeight: FontWeight.w600,
-            fontSize: 12,
+            fontSize: 12.sp,
           ),
         ),
       ),
@@ -973,8 +972,8 @@ class HDashboardHome extends StatelessWidget {
     padding: EdgeInsets.symmetric(vertical: 16.h),
     child: Center(
       child: SizedBox(
-        width: 20,
-        height: 20,
+        width: 20.w,
+        height: 20.w,
         child: CircularProgressIndicator(
           strokeWidth: 2,
           color: AppTheme.primaryColor,
@@ -1023,16 +1022,16 @@ class HDashboardHome extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   row.name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: 14,
+                    fontSize: 14.sp,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -1040,13 +1039,13 @@ class HDashboardHome extends StatelessWidget {
                   row.subtitle,
                   style: TextStyle(
                     color: AppTheme.textSecondaryColor,
-                    fontSize: 12,
+                    fontSize: 12.sp,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8.w),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
@@ -1055,17 +1054,17 @@ class HDashboardHome extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                 decoration: BoxDecoration(
                   color: statusBg,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(16.r),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
                       accepted ? Icons.check_circle : Icons.access_time,
-                      size: 12,
+                      size: 12.sp,
                       color: statusColor,
                     ),
-                    const SizedBox(width: 4),
+                    SizedBox(width: 4.w),
                     Text(
                       row.status,
                       style: TextStyle(
@@ -1078,20 +1077,20 @@ class HDashboardHome extends StatelessWidget {
                 ),
               ),
               if (row.meta != null) ...[
-                const SizedBox(height: 4),
+                SizedBox(height: 4.h),
                 Text(
                   row.meta!,
                   style: TextStyle(
                     color: AppTheme.textDisabledColor,
-                    fontSize: 11,
+                    fontSize: 11.sp,
                   ),
                 ),
               ] else ...[
-                const SizedBox(height: 4),
+                SizedBox(height: 4.h),
                 Icon(
                   Icons.chevron_right,
                   color: AppTheme.textDisabledColor,
-                  size: 18,
+                  size: 18.sp,
                 ),
               ],
             ],
@@ -1127,7 +1126,7 @@ class HDashboardHome extends StatelessWidget {
                 padding: EdgeInsets.all(8.w),
                 decoration: BoxDecoration(
                   color: AppTheme.cardGradientStart,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Icon(
                   Icons.storefront_outlined,
@@ -1379,14 +1378,14 @@ class _MarketplaceSearchBoxState extends State<_MarketplaceSearchBox> {
                   color: AppTheme.textSecondaryColor,
                   size: 18.sp,
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8.w),
                 Expanded(
                   child: TextField(
                     controller: _controller,
                     textInputAction: TextInputAction.search,
                     onSubmitted: widget.onSubmit,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 13.sp,
                       color: AppTheme.textPrimaryColor,
                     ),
                     decoration: InputDecoration(
@@ -1395,7 +1394,7 @@ class _MarketplaceSearchBoxState extends State<_MarketplaceSearchBox> {
                       hintText: 'Search for baby products...'.tr,
                       hintStyle: TextStyle(
                         color: AppTheme.textDisabledColor,
-                        fontSize: 13,
+                        fontSize: 13.sp,
                       ),
                     ),
                   ),
@@ -1408,13 +1407,13 @@ class _MarketplaceSearchBoxState extends State<_MarketplaceSearchBox> {
         // GestureDetector(
         //   onTap: widget.onFilterTap,
         //   child: Container(
-        //     padding: const EdgeInsets.all(12),
+        //     padding: const EdgeInsets.all(12.w),
         //     decoration: BoxDecoration(
         //       color: Colors.white,
         //       border: Border.all(color: Colors.grey.shade200, width: 1),
         //       borderRadius: BorderRadius.circular(12.r),
         //     ),
-        //     child: Icon(Icons.tune, size: 18, color: AppTheme.textPrimaryColor),
+        //     child: Icon(Icons.tune, size: 18.sp, color: AppTheme.textPrimaryColor),
         //   ),
         // ),
       ],

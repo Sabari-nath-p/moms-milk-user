@@ -1644,8 +1644,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
                       Container(
                         padding: EdgeInsets.symmetric(
                           horizontal: 7.w,
-                          vertical: 3.h,
-                        ),
+                          vertical: 3.h,),
                         decoration: BoxDecoration(
                           color: Color(0xFFDCFCE7),
                           borderRadius: BorderRadius.circular(5.r),
@@ -1935,8 +1934,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
       16.w,
       12.h,
       16.w,
-      12.h + MediaQuery.of(context).padding.bottom,
-    ),
+      12.h + MediaQuery.of(context).padding.bottom,),
     color: Colors.white,
     child: SizedBox(
       width: double.infinity,
@@ -2112,8 +2110,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
                 (t) => Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: 10.w,
-                    vertical: 6.h,
-                  ),
+                    vertical: 6.h,),
                   decoration: BoxDecoration(
                     color: _kRed.withOpacity(0.08),
                     borderRadius: BorderRadius.circular(20.r),
@@ -2168,8 +2165,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
                   border: InputBorder.none,
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: 12.w,
-                    vertical: 12.h,
-                  ),
+                    vertical: 12.h,),
                   isDense: true,
                 ),
               ),

@@ -95,8 +95,7 @@ class UserDetailsStep extends StatelessWidget {
                           labelText: 'Code'.tr,
                           contentPadding: EdgeInsets.symmetric(
                             horizontal: 12.w,
-                            vertical: 16.h,
-                          ),
+                            vertical: 16.h,),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12.r),
                           ),
@@ -394,8 +393,7 @@ void _showLanguageSheet(BuildContext context, Onboardingcontroller controller) {
                       margin: EdgeInsets.only(bottom: 8.h),
                       padding: EdgeInsets.symmetric(
                         horizontal: 14.w,
-                        vertical: 14.h,
-                      ),
+                        vertical: 14.h,),
                       decoration: BoxDecoration(
                         color: selected
                             ? primary.withOpacity(0.08)

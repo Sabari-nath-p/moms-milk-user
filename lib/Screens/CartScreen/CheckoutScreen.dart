@@ -148,8 +148,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               16.w,
               12.h,
               16.w,
-              12.h + MediaQuery.of(context).padding.bottom,
-            ),
+              12.h + MediaQuery.of(context).padding.bottom,),
             decoration: BoxDecoration(
               color: Colors.white,
               border: Border(top: BorderSide(color: _kBorder)),
@@ -267,8 +266,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               isDense: true,
               contentPadding: EdgeInsets.symmetric(
                 horizontal: 14.w,
-                vertical: 14.h,
-              ),
+                vertical: 14.h,),
               errorStyle: TextStyle(fontSize: 12.sp, height: 1.2),
               border: border(_kBorder),
               enabledBorder: border(_kBorder),

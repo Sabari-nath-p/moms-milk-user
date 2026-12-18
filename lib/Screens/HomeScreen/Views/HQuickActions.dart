@@ -25,7 +25,7 @@ class HQuickActions extends StatelessWidget {
               // Spacer(),
               // Icon(
               // Icons.visibility,
-              // size: 15,
+              // size: 15.sp,
               // color: Color(0xffF43F5E),
               //),
               // TextButton(
@@ -154,16 +154,16 @@ class HQuickActions extends StatelessWidget {
                   SizedBox(width: 12.w),
                   // Expanded(
                   //   child: SizedBox(
-                  //     height: 48,
+                  //     height: 48.h,
                   //     child: OutlinedButton.icon(
                   //       onPressed: () {},
-                  //       icon: Icon(Icons.edit, size: 20),
+                  //       icon: Icon(Icons.edit, size: 20.sp),
                   //       label: Text('Manual'),
                   //       style: OutlinedButton.styleFrom(
                   //         side: BorderSide(color: Colors.green),
                   //         foregroundColor: Colors.green,
                   //         shape: RoundedRectangleBorder(
-                  //           borderRadius: BorderRadius.circular(12),
+                  //           borderRadius: BorderRadius.circular(12.r),
                   //         ),
                   //       ),
                   //     ),

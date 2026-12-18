@@ -466,8 +466,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                         Container(
                           padding: EdgeInsets.symmetric(
                             horizontal: 9.w,
-                            vertical: 3.h,
-                          ),
+                            vertical: 3.h,),
                           decoration: BoxDecoration(
                             color: _redLight,
                             borderRadius: BorderRadius.circular(20.r),
@@ -490,8 +489,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                           Container(
                             padding: EdgeInsets.symmetric(
                               horizontal: 9.w,
-                              vertical: 3.h,
-                            ),
+                              vertical: 3.h,),
                             decoration: BoxDecoration(
                               color: Color(0xFFDCFCE7),
                               borderRadius: BorderRadius.circular(20.r),
@@ -547,8 +545,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                 return Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: 10.w,
-                    vertical: 5.h,
-                  ),
+                    vertical: 5.h,),
                   decoration: BoxDecoration(
                     color: colors[0],
                     borderRadius: BorderRadius.circular(20.r),
@@ -704,8 +701,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                   child: Container(
                     padding: EdgeInsets.symmetric(
                       horizontal: 7.w,
-                      vertical: 3.h,
-                    ),
+                      vertical: 3.h,),
                     decoration: BoxDecoration(
                       color: badgeColor,
                       borderRadius: BorderRadius.circular(6.r),
@@ -728,8 +724,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                     child: Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: 6.w,
-                        vertical: 2.h,
-                      ),
+                        vertical: 2.h,),
                       decoration: BoxDecoration(
                         color: condColor.withOpacity(0.85),
                         borderRadius: BorderRadius.circular(5.r),
@@ -771,8 +766,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                         Container(
                           padding: EdgeInsets.symmetric(
                             horizontal: 7.w,
-                            vertical: 3.h,
-                          ),
+                            vertical: 3.h,),
                           decoration: BoxDecoration(
                             color: Color(0xFFDCFCE7),
                             borderRadius: BorderRadius.circular(5.r),

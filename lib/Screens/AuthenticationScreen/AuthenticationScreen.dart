@@ -26,8 +26,7 @@ class Authenticationscreen extends StatelessWidget {
               return SingleChildScrollView(
                 padding: EdgeInsets.symmetric(
                   horizontal: 24.0.w,
-                  vertical: 20.0.h,
-                ),
+                  vertical: 20.0.h,),
                 child: Column(
                   children: [
                     SizedBox(height: 60.h),
@@ -194,10 +193,10 @@ class Authenticationscreen extends StatelessWidget {
     return Column(
       children: [
         Container(
-          //  padding: EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          //  padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
           // decoration: BoxDecoration(
           //   color: Theme.of(context).colorScheme.surface.withOpacity(0.1),
-          //   borderRadius: BorderRadius.circular(16),
+          //   borderRadius: BorderRadius.circular(16.r),
           //   border: Border.all(
           //     color: Theme.of(context).colorScheme.primary.withOpacity(0.2),
           //   ),

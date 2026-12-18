@@ -91,8 +91,7 @@ class OnboardingScreen extends StatelessWidget {
                   margin: EdgeInsets.only(
                     bottom: 20.h,
                     left: 16.w,
-                    right: 16.w,
-                  ),
+                    right: 16.w,),
                   child: Row(
                     children: [
                       if (controller.currentStep > 0)

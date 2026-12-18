@@ -61,8 +61,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
 
     return Padding(
       padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
+        bottom: MediaQuery.of(context).viewInsets.bottom,),
       child: SizedBox(
         height: MediaQuery.of(context).size.height * 0.8,
         child: Column(
@@ -151,8 +150,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                           child: Padding(
                             padding: EdgeInsets.symmetric(
                               horizontal: 20.w,
-                              vertical: 13.h,
-                            ),
+                              vertical: 13.h,),
                             child: Row(
                               children: [
                                 Text(c.flag, style: TextStyle(fontSize: 24.sp)),

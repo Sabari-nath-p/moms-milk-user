@@ -148,8 +148,7 @@ class HistoryRequestCard extends StatelessWidget {
                     child: Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: 10.w,
-                        vertical: 5.h,
-                      ),
+                        vertical: 5.h,),
                       decoration: BoxDecoration(
                         color: AppTheme.primaryColor,
                         borderRadius: BorderRadius.circular(10.r),

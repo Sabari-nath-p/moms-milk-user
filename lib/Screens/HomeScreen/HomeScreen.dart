@@ -107,7 +107,7 @@
 //             SizedBox(height: 24.h),
 
 //             // _buildTodayStats(context),
-//             // SizedBox(height: 24),
+//             // SizedBox(height: 24.h),
 //             // _buildRecentActivity(context),
 //             SizedBox(height: 10.h), // Bottom padding for navigation
 //           ],

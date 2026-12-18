@@ -236,8 +236,7 @@ class MyRequestCard extends StatelessWidget {
                     child: Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: 12.w,
-                        vertical: 8.h,
-                      ),
+                        vertical: 8.h,),
                       decoration: BoxDecoration(
                         gradient: AppTheme.roundButtonGradient,
                         borderRadius: BorderRadius.circular(20.r),

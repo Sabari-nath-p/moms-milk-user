@@ -56,8 +56,7 @@ Future<VariantOption?> showVariantPickerSheet(
                         child: Container(
                           padding: EdgeInsets.symmetric(
                             horizontal: 14.w,
-                            vertical: 12.h,
-                          ),
+                            vertical: 12.h,),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12.r),
                             border: Border.all(color: _kBorder),

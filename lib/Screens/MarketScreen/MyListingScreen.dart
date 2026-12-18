@@ -112,7 +112,7 @@ class MyListingsScreen extends StatelessWidget {
       );
     } else if (items.isEmpty) {
       emptyState = _message(
-        icon: Icons.inventory_2_outlined,
+        icon: Icons.sell_outlined,
         text: 'No listings found'.tr,
       );
     }
@@ -140,8 +140,7 @@ class MyListingsScreen extends StatelessWidget {
                 12.w,
                 0,
                 12.w,
-                96.h + MediaQuery.of(context).padding.bottom,
-              ),
+                96.h + MediaQuery.of(context).padding.bottom,),
               sliver: SliverGrid(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
@@ -358,10 +357,10 @@ class MyListingsScreen extends StatelessWidget {
                         ),
                       ),
                       if (isBusy)
-                        const Center(
+                        Center(
                           child: SizedBox(
-                            width: 24,
-                            height: 24,
+                            width: 24.w,
+                            height: 24.w,
                             child: CircularProgressIndicator(
                               strokeWidth: 2.5,
                               color: _kRed,
@@ -463,7 +462,7 @@ class MyListingsScreen extends StatelessWidget {
       child: Icon(
         _categoryIcon(item['category']?.toString() ?? ''),
         color: const Color(0xFFC4C4C9),
-        size: 38,
+        size: 38.sp,
       ),
     );
 
@@ -501,18 +500,18 @@ class MyListingsScreen extends StatelessWidget {
       children: [
         Text(
           isFree ? 'Free'.tr : '${_symbolOf(item)}${formatMoney(price)}',
-          style: const TextStyle(
-            fontSize: 16,
+          style: TextStyle(
+            fontSize: 16.sp,
             fontWeight: FontWeight.w800,
             color: _kInk,
           ),
         ),
         if (showOrigin) ...[
-          const SizedBox(width: 6),
+          SizedBox(width: 6.w),
           Text(
             '${_symbolOf(item)}${formatMoney(origin)}',
-            style: const TextStyle(
-              fontSize: 11,
+            style: TextStyle(
+              fontSize: 11.sp,
               color: _kMuted,
               decoration: TextDecoration.lineThrough,
             ),
@@ -534,12 +533,12 @@ class MyListingsScreen extends StatelessWidget {
       context: context,
       backgroundColor: Colors.white,
       showDragHandle: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
       ),
       builder: (sheetContext) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -547,14 +546,14 @@ class MyListingsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.r),
                     child: SizedBox(
-                      width: 84,
-                      height: 84,
+                      width: 84.w,
+                      height: 84.w,
                       child: _image(item, grayscale: item['status'] == 'SOLD'),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12.w),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -565,27 +564,27 @@ class MyListingsScreen extends StatelessWidget {
                           item['title'] ?? '',
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 15,
+                          style: TextStyle(
+                            fontSize: 15.sp,
                             fontWeight: FontWeight.w700,
                             color: _kText,
                           ),
                         ),
-                        const SizedBox(height: 3),
+                        SizedBox(height: 3.h),
                         Text(
                           item['description'] ?? '',
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12.5,
+                          style: TextStyle(
+                            fontSize: 12.5.sp,
                             color: _kSubText,
                           ),
                         ),
-                        const SizedBox(height: 3),
+                        SizedBox(height: 3.h),
                         Text(
                           [place, age].where((e) => e.isNotEmpty).join(' · '),
-                          style: const TextStyle(
-                            fontSize: 11.5,
+                          style: TextStyle(
+                            fontSize: 11.5.sp,
                             color: _kMuted,
                           ),
                         ),
@@ -594,7 +593,7 @@ class MyListingsScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               Row(
                 children: [
                   Expanded(
@@ -603,19 +602,19 @@ class MyListingsScreen extends StatelessWidget {
                         Navigator.pop(sheetContext);
                         _openEdit(id);
                       },
-                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      icon: Icon(Icons.edit_outlined, size: 18.sp),
                       label: Text('Edit'.tr),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: _kText,
                         side: const BorderSide(color: _kBorder),
                         minimumSize: const Size.fromHeight(46),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(12.r),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10.w),
                   Expanded(
                     child: ElevatedButton.icon(
                       onPressed: () {
@@ -624,7 +623,7 @@ class MyListingsScreen extends StatelessWidget {
                       },
                       icon: Icon(
                         isActive ? Icons.check : Icons.refresh,
-                        size: 18,
+                        size: 18.sp,
                       ),
                       label: Text((isActive ? 'Mark sold' : 'Mark active').tr),
                       style: ElevatedButton.styleFrom(
@@ -633,20 +632,20 @@ class MyListingsScreen extends StatelessWidget {
                         elevation: 0,
                         minimumSize: const Size.fromHeight(46),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(12.r),
                         ),
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: 4.h),
               TextButton.icon(
                 onPressed: () {
                   Navigator.pop(sheetContext);
                   _confirmDelete(id);
                 },
-                icon: const Icon(Icons.delete_outline, size: 18, color: _kRed),
+                icon: Icon(Icons.delete_outline, size: 18.sp, color: _kRed),
                 label: Text('Delete'.tr, style: const TextStyle(color: _kRed)),
               ),
             ],
@@ -694,40 +693,40 @@ class MyListingsScreen extends StatelessWidget {
       SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+          padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 16.h),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Center(
                 child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 18),
+                  width: 40.w,
+                  height: 4.h,
+                  margin: EdgeInsets.only(bottom: 18.h),
                   decoration: BoxDecoration(
                     color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(10.r),
                   ),
                 ),
               ),
               Text(
                 title.tr,
-                style: const TextStyle(
-                  fontSize: 18,
+                style: TextStyle(
+                  fontSize: 18.sp,
                   fontWeight: FontWeight.w800,
                   color: _kText,
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
               Text(
                 message.tr,
-                style: const TextStyle(
-                  fontSize: 14,
+                style: TextStyle(
+                  fontSize: 14.sp,
                   height: 1.4,
                   color: _kSubText,
                 ),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20.h),
               Row(
                 children: [
                   Expanded(
@@ -738,13 +737,13 @@ class MyListingsScreen extends StatelessWidget {
                         side: const BorderSide(color: _kBorder),
                         minimumSize: const Size.fromHeight(48),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(14.r),
                         ),
                       ),
                       child: Text('Cancel'.tr),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12.w),
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {
@@ -757,7 +756,7 @@ class MyListingsScreen extends StatelessWidget {
                         elevation: 0,
                         minimumSize: const Size.fromHeight(48),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(14.r),
                         ),
                       ),
                       child: Text(
@@ -773,8 +772,8 @@ class MyListingsScreen extends StatelessWidget {
         ),
       ),
       backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
       ),
     );
   }
@@ -868,10 +867,10 @@ class _SearchFieldState extends State<_SearchField> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 46,
+      height: 46.h,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(14.r),
         border: Border.all(color: const Color(0xFFF0E4E4)),
       ),
       child: TextField(
@@ -883,15 +882,15 @@ class _SearchFieldState extends State<_SearchField> {
         textInputAction: TextInputAction.search,
         textAlignVertical: TextAlignVertical.center,
         cursorColor: _kRed,
-        style: const TextStyle(fontSize: 14, color: _kText),
+        style: TextStyle(fontSize: 14.sp, color: _kText),
         decoration: InputDecoration(
           hintText: 'Search in my listings'.tr,
-          hintStyle: const TextStyle(fontSize: 14, color: _kMuted),
-          prefixIcon: const Icon(Icons.search, size: 20, color: _kSubText),
+          hintStyle: TextStyle(fontSize: 14.sp, color: _kMuted),
+          prefixIcon: Icon(Icons.search, size: 20.sp, color: _kSubText),
           suffixIcon: _text.text.isEmpty
               ? null
               : IconButton(
-                  icon: const Icon(Icons.close, size: 18, color: _kSubText),
+                  icon: Icon(Icons.close, size: 18.sp, color: _kSubText),
                   onPressed: () {
                     _text.clear();
                     setState(() {});
@@ -903,7 +902,7 @@ class _SearchFieldState extends State<_SearchField> {
           focusedBorder: InputBorder.none,
           filled: false,
           isDense: true,
-          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          contentPadding: EdgeInsets.symmetric(vertical: 14.h),
         ),
       ),
     );

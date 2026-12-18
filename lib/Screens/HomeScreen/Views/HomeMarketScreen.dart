@@ -140,19 +140,19 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
   void _showAllCategories() => showModalBottomSheet(
     context: context,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
     ),
     builder: (_) => Padding(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20.w),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'All Categories'.tr,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w700),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -164,27 +164,26 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                   _selectCategory(cat);
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 8.h,),
                   decoration: BoxDecoration(
                     color: sel ? _red : const Color(0xFFF5F5F5),
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(18.r),
                   ),
                   child: Text(
                     cat.tr,
                     style: TextStyle(
                       color: sel ? Colors.white : Colors.black87,
                       fontWeight: FontWeight.w600,
-                      fontSize: 13,
+                      fontSize: 13.sp,
                     ),
                   ),
                 ),
               );
             }).toList(),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
         ],
       ),
     ),
@@ -253,8 +252,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
             20.w,
             0,
             20.w,
-            20.h + MediaQuery.of(ctx).viewInsets.bottom,
-          ),
+            20.h + MediaQuery.of(ctx).viewInsets.bottom,),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -326,8 +324,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                         child: Container(
                           padding: EdgeInsets.symmetric(
                             horizontal: 16.w,
-                            vertical: 8.h,
-                          ),
+                            vertical: 8.h,),
                           decoration: BoxDecoration(
                             color: tempCondition == c ? _red : Colors.white,
                             borderRadius: BorderRadius.circular(20.r),
@@ -368,8 +365,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                     Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: 10.w,
-                        vertical: 4.h,
-                      ),
+                        vertical: 4.h,),
                       decoration: BoxDecoration(
                         color: _redLight,
                         borderRadius: BorderRadius.circular(8.r),
@@ -422,8 +418,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                         child: Container(
                           padding: EdgeInsets.symmetric(
                             horizontal: 10.w,
-                            vertical: 6.h,
-                          ),
+                            vertical: 6.h,),
                           decoration: BoxDecoration(
                             color: tempPrice == preset[1]
                                 ? _red
@@ -513,8 +508,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                           child: Container(
                             padding: EdgeInsets.symmetric(
                               horizontal: 10.w,
-                              vertical: 6.h,
-                            ),
+                              vertical: 6.h,),
                             decoration: BoxDecoration(
                               color: tempDist == km
                                   ? _red
@@ -635,22 +629,22 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
               controller.fetchFeaturedListings(),
             ]),
             child: ListView(
-              padding: const EdgeInsets.only(bottom: 24),
+              padding: EdgeInsets.only(bottom: 24.h),
               children: [
                 _header(),
                 // Buyer-only hero banner, placed first (before the promo
                 // carousel) so finding a donor is the first thing a Buyer
                 // sees on Home — Donor's screen is untouched below this.
                 // if (user.userType != 'DONOR') ...[
-                //   const SizedBox(height: 10),
+                //   const SizedBox(height: 10.h),
                 //   _findDonorHeroBanner(),
                 // ],
                 _banner(),
-                const SizedBox(height: 14),
+                SizedBox(height: 14.h),
                 _searchBar(),
-                const SizedBox(height: 14),
+                SizedBox(height: 14.h),
                 _categoryTiles(),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 // Donor keeps the existing "Add Your Product" prompt
                 // unchanged; Buyer sees a "Find a Donor" prompt instead —
                 // everything else on this screen (banner, search, category
@@ -658,9 +652,9 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                 user.userType == 'DONOR'
                     ? _addProductCard()
                     : _findDonorHeroBanner(),
-                const SizedBox(height: 20),
+                SizedBox(height: 20.h),
                 _featuredHeader(),
-                const SizedBox(height: 10),
+                SizedBox(height: 10.h),
                 _productGrid(),
               ],
             ),
@@ -674,28 +668,28 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
   // Same plain icon-box + title/subtitle row as before — just swapped the
   // content for a time-of-day greeting instead of the static "Market" title.
   Widget _header() => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+    padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 6.h),
     child: Row(
       children: [
         Container(
-          width: 48,
-          height: 48,
-          padding: const EdgeInsets.all(7),
+          width: 48.w,
+          height: 48.w,
+          padding: EdgeInsets.all(7.w),
           decoration: BoxDecoration(
             color: const Color(0xFFFFD9D5),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(14.r),
           ),
           child: Image.asset('assets/AppIcon.png', fit: BoxFit.contain),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: 12.w),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 "Good".tr + ' ${getTimeOfDay()}, ${user.name}!'.tr,
-                style: const TextStyle(
-                  fontSize: 20,
+                style: TextStyle(
+                  fontSize: 20.sp,
                   fontWeight: FontWeight.w600,
                   color: Colors.black,
                   letterSpacing: -0.4,
@@ -706,7 +700,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
               ),
               Text(
                 'Buy and sell pre-loved baby products'.tr,
-                style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                style: TextStyle(fontSize: 11.sp, color: Colors.grey.shade600),
               ),
             ],
           ),
@@ -738,11 +732,11 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
   ];
 
   Widget _banner() => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+    padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 0),
     child: Column(
       children: [
         SizedBox(
-          height: 160,
+          height: 160.h,
           child: PageView.builder(
             controller: _bannerController,
             onPageChanged: (i) => setState(() => _bannerIndex = i),
@@ -750,16 +744,16 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
             itemBuilder: (_, i) => _bannerSlide(_banners[i]),
           ),
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: 10.h),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(_banners.length, (i) {
             final active = i == _bannerIndex;
             return AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              margin: const EdgeInsets.symmetric(horizontal: 3),
-              width: 7,
-              height: 7,
+              margin: EdgeInsets.symmetric(horizontal: 3.w),
+              width: 7.w,
+              height: 7.w,
               decoration: BoxDecoration(
                 color: active ? _red : Colors.grey.shade300,
                 shape: BoxShape.circle,
@@ -793,7 +787,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                     decoration: BoxDecoration(
                       color: _red.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(10.r),
@@ -808,7 +802,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6.h),
                   Text(
                     data['title']!.tr,
                     style: TextStyle(
@@ -834,11 +828,10 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                     child: Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: 14.w,
-                        vertical: 5.h,
-                      ),
+                        vertical: 5.h,),
                       decoration: BoxDecoration(
                         color: Color(0xfffd604d),
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(24.r),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -847,15 +840,15 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                             'Shop Now'.tr,
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 10.5,
+                              fontSize: 10.5.sp,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          const SizedBox(width: 4),
-                          const Icon(
+                          SizedBox(width: 4.w),
+                          Icon(
                             Icons.arrow_forward,
                             color: Colors.white,
-                            size: 14,
+                            size: 14.sp,
                           ),
                         ],
                       ),
@@ -870,12 +863,12 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                 clipBehavior: Clip.none,
                 alignment: Alignment.center,
                 children: [
-                  const Positioned(
+                  Positioned(
                     top: -4,
                     right: 18,
-                    child: Text('💗', style: TextStyle(fontSize: 16)),
+                    child: Text('💗', style: TextStyle(fontSize: 16.sp)),
                   ),
-                  const Text('🧸', style: TextStyle(fontSize: 58)),
+                  Text('🧸', style: TextStyle(fontSize: 58.sp)),
                 ],
               ),
             ),
@@ -885,8 +878,8 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
           top: 0,
           right: 0,
           child: Container(
-            width: 58,
-            height: 58,
+            width: 58.w,
+            height: 58.w,
             alignment: Alignment.center,
             decoration: const BoxDecoration(
               color: _red,
@@ -910,26 +903,26 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
         children: [
           Text(
             '${parts[0]} ${parts[1]}'.tr,
-            style: const TextStyle(
+            style: TextStyle(
               color: Colors.white,
-              fontSize: 8,
+              fontSize: 8.sp,
               fontWeight: FontWeight.w700,
             ),
           ),
           Text(
             parts[2],
-            style: const TextStyle(
+            style: TextStyle(
               color: Colors.white,
-              fontSize: 16,
+              fontSize: 16.sp,
               fontWeight: FontWeight.w900,
               height: 1,
             ),
           ),
           Text(
             parts[3].tr,
-            style: const TextStyle(
+            style: TextStyle(
               color: Colors.white,
-              fontSize: 8,
+              fontSize: 8.sp,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -939,9 +932,9 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
     return Text(
       badge.tr,
       textAlign: TextAlign.center,
-      style: const TextStyle(
+      style: TextStyle(
         color: Colors.white,
-        fontSize: 9,
+        fontSize: 9.sp,
         fontWeight: FontWeight.w800,
         height: 1.1,
       ),
@@ -972,18 +965,18 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
               textInputAction: TextInputAction.search,
               onSubmitted: (value) => _goToMarketTab(search: value.trim()),
               textAlignVertical: TextAlignVertical.center,
-              style: const TextStyle(fontSize: 14),
+              style: TextStyle(fontSize: 14.sp),
               decoration: InputDecoration(
                 border: InputBorder.none,
 
                 hintText: 'Search for baby products...'.tr,
 
-                hintStyle: TextStyle(fontSize: 14, color: Colors.grey.shade400),
+                hintStyle: TextStyle(fontSize: 14.sp, color: Colors.grey.shade400),
 
                 prefixIcon: Icon(
                   Icons.search,
                   color: Colors.grey.shade400,
-                  size: 20,
+                  size: 20.sp,
                 ),
                 isDense: true,
 
@@ -1014,9 +1007,9 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                     ),
                   ],
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.tune,
-                  size: 20,
+                  size: 20.sp,
                   color: Color(0xFFFC7A71),
                 ),
               ),
@@ -1025,7 +1018,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                   top: -4,
                   right: -4,
                   child: Container(
-                    padding: const EdgeInsets.all(3),
+                    padding: EdgeInsets.all(3.w),
                     decoration: const BoxDecoration(
                       color: _red,
                       shape: BoxShape.circle,
@@ -1037,9 +1030,9 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                     child: Text(
                       '$_activeFilterCount',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.white,
-                        fontSize: 9,
+                        fontSize: 9.sp,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -1110,7 +1103,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
   );
   // ── ADD YOUR PRODUCT ──────────────────────────────────────────────────
   Widget _addProductCard() => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16),
+    padding: EdgeInsets.symmetric(horizontal: 16.w),
     child: GestureDetector(
       onTap: () => showListingTypeSheet(
         context,
@@ -1126,70 +1119,70 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
       child: CustomPaint(
         foregroundPainter: _DashedRRectPainter(
           color: _red.withOpacity(0.5),
-          radius: 16,
+          radius: 16.r,
         ),
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: EdgeInsets.all(14.w),
           decoration: BoxDecoration(
             color: _redLight,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(16.r),
           ),
           child: Row(
             children: [
               SizedBox(
-                width: 58,
-                height: 58,
+                width: 58.w,
+                height: 58.w,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
                     Container(
-                      width: 54,
-                      height: 54,
+                      width: 54.w,
+                      height: 54.w,
                       decoration: const BoxDecoration(
                         color: Color(0xFFFFD9D5),
                         shape: BoxShape.circle,
                       ),
                     ),
-                    const Positioned(
+                    Positioned(
                       top: 2,
                       left: 6,
-                      child: Icon(Icons.add, color: _red, size: 10),
+                      child: Icon(Icons.add, color: _red, size: 10.sp),
                     ),
-                    const Positioned(
+                    Positioned(
                       bottom: 4,
                       left: 2,
-                      child: Icon(Icons.add, color: _red, size: 8),
+                      child: Icon(Icons.add, color: _red, size: 8.sp),
                     ),
-                    const Positioned(
+                    Positioned(
                       top: 6,
                       right: 4,
-                      child: Icon(Icons.add, color: _red, size: 7),
+                      child: Icon(Icons.add, color: _red, size: 7.sp),
                     ),
                     Container(
-                      width: 36,
-                      height: 36,
+                      width: 36.w,
+                      height: 36.w,
                       decoration: BoxDecoration(
                         color: _red,
-                        borderRadius: BorderRadius.circular(11),
+                        borderRadius: BorderRadius.circular(11.r),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.add,
                         color: Colors.white,
-                        size: 20,
+                        size: 20.sp,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: 10.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Add Your Product'.tr,
-                      style: const TextStyle(
-                        fontSize: 13,
+                      style: TextStyle(
+                        fontSize: 13.sp,
                         fontWeight: FontWeight.w600,
                         color: Colors.black,
                       ),
@@ -1200,33 +1193,32 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                           .tr,
                       maxLines: 2,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 11.sp,
                         color: Colors.grey.shade600,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 9,
-                ),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 12.w,
+                  vertical: 9.h,),
                 decoration: BoxDecoration(
                   color: Color(0xfffe514c),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(20.r),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.add, color: Colors.white, size: 14),
-                    const SizedBox(width: 3),
+                    Icon(Icons.add, color: Colors.white, size: 14.sp),
+                    SizedBox(width: 3.w),
                     Text(
                       'Add Product'.tr,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.white,
-                        fontSize: 11.5,
+                        fontSize: 11.5.sp,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -1244,18 +1236,18 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
   // First thing a Buyer sees on Home, ahead of the promo carousel — a bold
   // standalone CTA distinct from the softer pastel banner slides below it.
   Widget _findDonorHeroBanner() => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16),
+    padding: EdgeInsets.symmetric(horizontal: 16.w),
     child: GestureDetector(
       onTap: () => Get.to(() => Searchdonarscreen()),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
+        padding: EdgeInsets.fromLTRB(18.w, 16.h, 14.w, 16.h),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             colors: [Color(0xFFFF6B6B), Color(0xFFFF9472)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(18.r),
           boxShadow: [
             BoxShadow(
               color: const Color(0xFFFF6B6B).withOpacity(0.35),
@@ -1267,29 +1259,29 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
         child: Row(
           children: [
             Container(
-              width: 46,
-              height: 46,
+              width: 46.w,
+              height: 46.w,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: Colors.white.withOpacity(0.22),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.volunteer_activism,
                 color: Colors.white,
-                size: 24,
+                size: 24.sp,
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12.w),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Find Trusted Donors'.tr,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
-                      fontSize: 15,
+                      fontSize: 15.sp,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -1299,29 +1291,29 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                     maxLines: 2,
                     style: TextStyle(
                       color: Colors.white.withOpacity(0.9),
-                      fontSize: 11.5,
+                      fontSize: 11.5.sp,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8.w),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 9.h),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(20.r),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.search, color: Color(0xFFFF6B6B), size: 14),
-                  const SizedBox(width: 3),
+                  Icon(Icons.search, color: Color(0xFFFF6B6B), size: 14.sp),
+                  SizedBox(width: 3.w),
                   Text(
                     'Search'.tr,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Color(0xFFFF6B6B),
-                      fontSize: 11.5,
+                      fontSize: 11.5.sp,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -1335,7 +1327,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
   );
   // ── FEATURED HEADER ───────────────────────────────────────────────────
   Widget _featuredHeader() => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16),
+    padding: EdgeInsets.symmetric(horizontal: 16.w),
     child: Row(
       children: [
         Text(
@@ -1354,14 +1346,14 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
             children: [
               Text(
                 'View All'.tr,
-                style: const TextStyle(
+                style: TextStyle(
                   color: _red,
-                  fontSize: 12.5,
+                  fontSize: 12.5.sp,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(width: 2),
-              const Icon(Icons.arrow_forward, color: _red, size: 13),
+              Icon(Icons.arrow_forward, color: _red, size: 13.sp),
             ],
           ),
         ),
@@ -1371,18 +1363,18 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
 
   Widget _productGrid() {
     if (controller.isLoadingFeatured && controller.featuredListings.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 40),
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: 40.h),
         child: Center(child: CircularProgressIndicator(color: _red)),
       );
     }
     if (!controller.isLoadingFeatured && controller.featuredListings.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 40),
+        padding: EdgeInsets.symmetric(vertical: 40.h),
         child: Center(
           child: Text(
             'No featured products yet'.tr,
-            style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
+            style: TextStyle(color: Colors.grey.shade500, fontSize: 13.sp),
           ),
         ),
       );
@@ -1390,7 +1382,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
     // 2×2 preview grid, matching the mock.
     final items = controller.featuredListings.take(4).toList();
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
@@ -1473,8 +1465,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                   child: Container(
                     padding: EdgeInsets.symmetric(
                       horizontal: 9.w,
-                      vertical: 4.h,
-                    ),
+                      vertical: 4.h,),
                     decoration: BoxDecoration(
                       color: condColor,
                       borderRadius: BorderRadius.circular(20.r),
@@ -1546,8 +1537,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                     child: Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: 7.w,
-                        vertical: 3.h,
-                      ),
+                        vertical: 3.h,),
                       decoration: BoxDecoration(
                         color: const Color(0xFFDDF7E8),
                         borderRadius: BorderRadius.circular(12.r),
@@ -1753,7 +1743,7 @@ class _DashedRRectPainter extends CustomPainter {
 Widget _placeholder() => Container(
   color: const Color(0xFFF0F0F0),
   child: Center(
-    child: Icon(Icons.image_outlined, size: 26, color: Colors.grey.shade400),
+    child: Icon(Icons.image_outlined, size: 26.sp, color: Colors.grey.shade400),
   ),
 );
 

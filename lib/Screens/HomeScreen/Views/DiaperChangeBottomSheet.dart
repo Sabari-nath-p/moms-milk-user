@@ -44,8 +44,7 @@ class _DiaperChangeBottomSheetState extends State<DiaperChangeBottomSheet> {
             left: 24.w,
             right: 24.w,
             top: 24.h,
-            bottom: 24.h,
-          ),
+            bottom: 24.h,),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,

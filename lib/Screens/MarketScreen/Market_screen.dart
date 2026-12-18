@@ -394,36 +394,26 @@ class _MarketScreenState extends State<MarketScreen> {
             ],
           ),
         ),
-        GestureDetector(
-          onTap: () => Get.to(() => MyListingsScreen()),
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 9.h),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(10.r),
-              border: Border.all(color: Color(0xFFEDD8D8), width: 1.w),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 6,
-                  offset: Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.inventory_2_outlined, color: _red, size: 17.sp),
-                SizedBox(width: 6.w),
-                Text(
-                  'My Listings'.tr,
-                  style: TextStyle(
-                    color: _red,
-                    fontSize: 12.5.sp,
-                    fontWeight: FontWeight.w700,
+        Tooltip(
+          message: 'My Listings'.tr,
+          child: GestureDetector(
+            onTap: () => Get.to(() => MyListingsScreen()),
+            child: Container(
+              width: 42.w,
+              height: 42.w,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: Color(0xFFEDD8D8), width: 1.w),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 6,
+                    offset: Offset(0, 2),
                   ),
-                ),
-              ],
+                ],
+              ),
+              child: Icon(Icons.sell_outlined, color: _red, size: 22.sp),
             ),
           ),
         ),
@@ -526,8 +516,7 @@ class _MarketScreenState extends State<MarketScreen> {
             20.w,
             0,
             20.w,
-            20.h + MediaQuery.of(ctx).viewInsets.bottom,
-          ),
+            20.h + MediaQuery.of(ctx).viewInsets.bottom,),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -599,8 +588,7 @@ class _MarketScreenState extends State<MarketScreen> {
                         child: Container(
                           padding: EdgeInsets.symmetric(
                             horizontal: 16.w,
-                            vertical: 8.h,
-                          ),
+                            vertical: 8.h,),
                           decoration: BoxDecoration(
                             color: _tempCondition == c ? _red : Colors.white,
                             borderRadius: BorderRadius.circular(20.r),
@@ -641,8 +629,7 @@ class _MarketScreenState extends State<MarketScreen> {
                     Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: 10.w,
-                        vertical: 4.h,
-                      ),
+                        vertical: 4.h,),
                       decoration: BoxDecoration(
                         color: _redLight,
                         borderRadius: BorderRadius.circular(8.r),
@@ -695,8 +682,7 @@ class _MarketScreenState extends State<MarketScreen> {
                         child: Container(
                           padding: EdgeInsets.symmetric(
                             horizontal: 10.w,
-                            vertical: 6.h,
-                          ),
+                            vertical: 6.h,),
                           decoration: BoxDecoration(
                             color: _tempPrice == preset[1]
                                 ? _red
@@ -784,8 +770,7 @@ class _MarketScreenState extends State<MarketScreen> {
                           child: Container(
                             padding: EdgeInsets.symmetric(
                               horizontal: 10.w,
-                              vertical: 6.h,
-                            ),
+                              vertical: 6.h,),
                             decoration: BoxDecoration(
                               color: _tempDist == km ? _red : Color(0xFFF5F5F5),
                               borderRadius: BorderRadius.circular(14.r),
@@ -968,8 +953,7 @@ class _MarketScreenState extends State<MarketScreen> {
                 child: Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: 14.w,
-                    vertical: 8.h,
-                  ),
+                    vertical: 8.h,),
                   decoration: BoxDecoration(
                     color: sel ? _red : Color(0xFFF5F5F5),
                     borderRadius: BorderRadius.circular(18.r),
@@ -1314,8 +1298,7 @@ class _MarketScreenState extends State<MarketScreen> {
                   margin: EdgeInsets.only(bottom: 8.h),
                   padding: EdgeInsets.symmetric(
                     horizontal: 16.w,
-                    vertical: 14.h,
-                  ),
+                    vertical: 14.h,),
                   decoration: BoxDecoration(
                     color: isSelected ? _redLight : Color(0xFFF7F7F7),
                     borderRadius: BorderRadius.circular(12.r),
@@ -1622,8 +1605,7 @@ class _MarketScreenState extends State<MarketScreen> {
                           Container(
                             padding: EdgeInsets.symmetric(
                               horizontal: 5.w,
-                              vertical: 2.h,
-                            ),
+                              vertical: 2.h,),
                             decoration: BoxDecoration(
                               color: Color(0xFFDCFCE7),
                               borderRadius: BorderRadius.circular(4.r),
@@ -1643,8 +1625,7 @@ class _MarketScreenState extends State<MarketScreen> {
                     Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: 6.w,
-                        vertical: 2.h,
-                      ),
+                        vertical: 2.h,),
                       decoration: BoxDecoration(
                         color: condColor.withOpacity(0.10),
                         borderRadius: BorderRadius.circular(4.r),

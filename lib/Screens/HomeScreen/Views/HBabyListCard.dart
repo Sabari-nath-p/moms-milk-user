@@ -69,8 +69,7 @@ class HBabyCard extends StatelessWidget {
                         shadowColor: Colors.transparent,
                         padding: EdgeInsets.symmetric(
                           horizontal: 20.w,
-                          vertical: 2.h,
-                        ),
+                          vertical: 2.h,),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(24.r),
                         ),
@@ -120,8 +119,7 @@ class HBabyCard extends StatelessWidget {
                           shadowColor: Colors.transparent,
                           padding: EdgeInsets.symmetric(
                             horizontal: 20.w,
-                            vertical: 2.h,
-                          ),
+                            vertical: 2.h,),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(24.r),
                           ),
@@ -147,8 +145,7 @@ class HBabyCard extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: 12.w,
-                    vertical: 4.h,
-                  ),
+                    vertical: 4.h,),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(color: Colors.pink.withOpacity(0.4)),

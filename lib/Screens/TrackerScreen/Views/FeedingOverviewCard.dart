@@ -256,7 +256,7 @@ class TicketCard extends StatelessWidget {
       child: Container(
         width: 100.w,
         height: 35.h,
-        //  padding: EdgeInsets.symmetric(vertical: 10),
+        //  padding: EdgeInsets.symmetric(vertical: 10.h),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -282,19 +282,19 @@ class TicketCard extends StatelessWidget {
                 //     transform: Matrix4.rotationY(math.pi),
                 //     child: Image.asset(
                 //       iconAsset,
-                //       width: 20,
-                //       height: 20,
+                //       width: 20.w,
+                //       height: 20.h,
                 //       color: Colors.white.withOpacity(.76),
                 //     ),
                 //   )
                 // else
                 //   Image.asset(
                 //     iconAsset,
-                //     width: 20,
-                //     height: 20,
+                //     width: 20.w,
+                //     height: 20.h,
                 //     color: Colors.white.withOpacity(.76),
                 //   ),
-                // SizedBox(width: 8),
+                // SizedBox(width: 8.w),
                 Text(
                   "$title  : ",
                   style: TextStyle(

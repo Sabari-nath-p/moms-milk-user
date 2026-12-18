@@ -20,19 +20,19 @@ class SearchDonarCard extends StatelessWidget {
       builder: (controller) {
         return Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(16.r),
             // gradient: AppTheme.CardGradient,
             border: Border.all(color: Color(0xffFB7185).withOpacity(0.5)),
           ),
           child: Padding(
-            padding: EdgeInsets.all(16),
+            padding: EdgeInsets.all(16.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     CircleAvatar(
-                      radius: 25,
+                      radius: 25.r,
                       backgroundColor: AppTheme.primaryColor.withOpacity(.4),
                       child: Text(
                         (donar.donor!.name ?? "U".tr)[0],
@@ -42,7 +42,7 @@ class SearchDonarCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    SizedBox(width: 12),
+                    SizedBox(width: 12.w),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,19 +74,19 @@ class SearchDonarCard extends StatelessWidget {
                             children: [
                               Icon(
                                 Icons.location_on,
-                                size: 16,
+                                size: 16.sp,
                                 color: Theme.of(context).colorScheme.primary,
                               ),
-                              SizedBox(width: 4),
+                              SizedBox(width: 4.w),
 
                               Text(
                                 "${donar.distanceText ?? "unknow"}".tr,
                                 style: Theme.of(context).textTheme.bodySmall!
                                     .copyWith(color: Colors.black),
                               ),
-                              SizedBox(width: 8),
-                              // Icon(Icons.star, color: Colors.amber, size: 16),
-                              // SizedBox(width: 4),
+                              SizedBox(width: 8.w),
+                              // Icon(Icons.star, color: Colors.amber, size: 16.sp),
+                              // SizedBox(width: 4.w),
                               // Text(
                               //   controller.getDonorRating(donor),
                               //   style: Theme.of(context).textTheme.bodySmall,
@@ -98,14 +98,13 @@ class SearchDonarCard extends StatelessWidget {
                     ),
                     Container(
                       padding: EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
+                        horizontal: 8.w,
+                        vertical: 4.h,),
                       decoration: BoxDecoration(
                         color: controller.getAvailabilityColor(
                           donar.donor!.isAvailable ?? false,
                         ),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: Text(
                         controller.getAvailabilityText(
@@ -113,14 +112,14 @@ class SearchDonarCard extends StatelessWidget {
                         ),
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 12,
+                          fontSize: 12.sp,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                   ],
                 ),
-                SizedBox(height: 12),
+                SizedBox(height: 12.h),
                 // if (donar.donor!.description! != null)
                 //   Text(
                 //     donar.donor!.description ?? "",
@@ -131,7 +130,7 @@ class SearchDonarCard extends StatelessWidget {
                 //     overflow: TextOverflow.ellipsis,
                 //   ),
                 // if (donar.donor!.ableToShareMedicalRecord ?? false)
-                //   SizedBox(height: 12),
+                //   SizedBox(height: 12.h),
                 // if (donar.donor!.ableToShareMedicalRecord ?? false)
                 //   Wrap(
                 //     spacing: 8,
@@ -149,7 +148,7 @@ class SearchDonarCard extends StatelessWidget {
                 //       // ),
                 //     ],
                 //   ),
-                // SizedBox(height: 16),
+                // SizedBox(height: 16.h),
                 Row(
                   children: [
                     // --------------------- VIEW PROFILE BUTTON ---------------------
@@ -164,17 +163,17 @@ class SearchDonarCard extends StatelessWidget {
                               userName: donar.donor!.name!!,
                             );
                           },
-                          icon: Icon(Icons.person, size: 16),
+                          icon: Icon(Icons.person, size: 16.sp),
                           label: Text('Send a message'.tr),
                           style: OutlinedButton.styleFrom(
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(8.r),
                             ),
                           ),
                         ),
                       ),
 
-                    SizedBox(width: 8),
+                    SizedBox(width: 8.w),
 
                     // --------------------- CONNECT BUTTON WITH GRADIENT ---------------------
                     if (!(donar.hasAcceptedRequest ?? false))
@@ -193,9 +192,9 @@ class SearchDonarCard extends StatelessWidget {
                             }
                           },
                           child: Container(
-                            height: 48,
+                            height: 48.h,
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(8.r),
                               gradient:
                                   (donar.hasPendingRequest ?? false)
                                       ? LinearGradient(
@@ -208,10 +207,10 @@ class SearchDonarCard extends StatelessWidget {
                               children: [
                                 Icon(
                                   Icons.send,
-                                  size: 16,
+                                  size: 16.sp,
                                   color: Colors.white,
                                 ),
-                                SizedBox(width: 6),
+                                SizedBox(width: 6.w),
                                 Text(
                                 (donar.hasPendingRequest ?? false)
                                  ? 'Requested'.tr
@@ -239,22 +238,22 @@ class SearchDonarCard extends StatelessWidget {
 
 Widget _buildInfoChip(String label, IconData icon, Color color) {
   return Container(
-    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
     decoration: BoxDecoration(
       color: color.withOpacity(0.1),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(8.r),
       border: Border.all(color: color.withOpacity(0.3)),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 12, color: color),
-        SizedBox(width: 4),
+        Icon(icon, size: 12.sp, color: color),
+        SizedBox(width: 4.w),
         Text(
           label,
           style: TextStyle(
             color: color,
-            fontSize: 12,
+            fontSize: 12.sp,
             fontWeight: FontWeight.w600,
           ),
         ),

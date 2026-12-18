@@ -223,8 +223,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                             Container(
                               padding: EdgeInsets.symmetric(
                                 horizontal: 10.w,
-                                vertical: 4.h,
-                              ),
+                                vertical: 4.h,),
                               decoration: BoxDecoration(
                                 color: Color(0xFFDCFCE7),
                                 borderRadius: BorderRadius.circular(8.r),
@@ -249,8 +248,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                           Container(
                             padding: EdgeInsets.symmetric(
                               horizontal: 14.w,
-                              vertical: 8.h,
-                            ),
+                              vertical: 8.h,),
                             decoration: BoxDecoration(
                               color: condColor.withOpacity(0.10),
                               borderRadius: BorderRadius.circular(10.r),
@@ -282,8 +280,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                             Container(
                               padding: EdgeInsets.symmetric(
                                 horizontal: 14.w,
-                                vertical: 8.h,
-                              ),
+                                vertical: 8.h,),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(10.r),
                                 border: Border.all(color: Colors.grey.shade300),
@@ -955,8 +952,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       16.w,
       12.h,
       16.w,
-      12.h + MediaQuery.of(context).padding.bottom,
-    ),
+      12.h + MediaQuery.of(context).padding.bottom,),
     decoration: BoxDecoration(
       color: Colors.white,
       border: Border(top: BorderSide(color: Colors.grey.shade200)),
