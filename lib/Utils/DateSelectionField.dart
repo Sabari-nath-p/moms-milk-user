@@ -83,38 +83,38 @@ class _DatePickerFieldState extends State<DatePickerField> {
       onTap: () => _selectDate(context),
       child: AbsorbPointer(
         child: TextFormField(
-    controller: _textController,
-    readOnly: true,
-    onTap: () => _selectDate(context),
+          controller: _textController,
+          readOnly: true,
+          onTap: () => _selectDate(context),
 
-    decoration: InputDecoration(
-      labelText: widget.title,
-      floatingLabelStyle: TextStyle(
-        color: Theme.of(context).colorScheme.primary,
-        fontWeight: FontWeight.w600,
-      ),
-      prefixIcon: Icon(
-        widget.icon ?? Icons.calendar_today_outlined,
-        color: Theme.of(context).colorScheme.primary,
-      ),
-      suffixIcon: Icon(Icons.arrow_drop_down),
+          decoration: InputDecoration(
+            labelText: widget.title,
+            floatingLabelStyle: TextStyle(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.w600,
+            ),
+            prefixIcon: Icon(
+              widget.icon ?? Icons.calendar_today_outlined,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            suffixIcon: Icon(Icons.arrow_drop_down),
 
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r)),
-      enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                          borderSide: BorderSide(color: Colors.grey[400]!),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.primary,
-                            width: 2,
-                          ),
-                        ),
-    ),
-  ),
-
-
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12.r),
+              borderSide: BorderSide(color: Colors.grey[400]!),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12.r),
+              borderSide: BorderSide(
+                color: Theme.of(context).colorScheme.primary,
+                width: 2,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

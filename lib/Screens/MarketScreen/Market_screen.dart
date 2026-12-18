@@ -1,3 +1,4 @@
+import 'package:mommilk_user/Utils/Money.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:mommilk_user/Models/BannerModel.dart';
 import 'package:mommilk_user/Models/MarketListingModel.dart';
 import 'package:mommilk_user/Screens/MarketScreen/ListingTypeSheet.dart';
 import 'package:mommilk_user/Screens/MarketScreen/market_animations.dart';
+import 'package:mommilk_user/Screens/MarketScreen/market_card_parts.dart';
 import 'package:mommilk_user/Screens/MarketScreen/MyListingScreen.dart';
 import 'package:mommilk_user/Screens/MarketScreen/ProductDetailScreen.dart';
 import 'package:mommilk_user/Screens/MarketScreen/SellerProfileScreen.dart';
@@ -1355,17 +1357,14 @@ class _MarketScreenState extends State<MarketScreen> {
     return '${(diff.inDays / 7).round()} ${'weeks ago'.tr}';
   }
 
-  String _money(num n) => n.round().toString().replaceAllMapped(
-    RegExp(r'\B(?=(\d{3})+(?!\d))'),
-    (_) => ',',
-  );
+  String _money(num n) => formatMoney(n);
 
   Widget _card(MarketplaceListing p) {
     final img = p.images.isNotEmpty ? p.images.first.url : '';
     final bool isSold = p.status.toUpperCase() == 'SOLD';
     final bool isFree = p.price <= 0;
     // Sold and free items show no old price or discount
-    final int? origPrice = isSold || isFree ? null : p.originPrice;
+    final double? origPrice = isSold || isFree ? null : p.originPrice;
     final int? discPct = origPrice == null ? null : p.discountPercent;
     final km = p.distanceKm;
     final place = km != null && km < 1
@@ -1525,49 +1524,15 @@ class _MarketScreenState extends State<MarketScreen> {
         )
       : child;
 
-  // Price tab cut into the bottom-left of the image. It is painted in the page
-  // colour, with a curved corner above it and to its right.
-  Widget _priceTab(String price, {bool muted = false}) {
-    final double r = 11.r;
-    Widget curve() =>
-        CustomPaint(size: Size(r, r), painter: _CurvePainter(_pageBg));
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            curve(),
-            Container(
-              padding: EdgeInsets.fromLTRB(0, 5.h, 10.w, 0),
-              decoration: BoxDecoration(
-                color: _pageBg,
-                borderRadius: BorderRadius.only(topRight: Radius.circular(r)),
-              ),
-              child: Text(
-                price,
-                style: TextStyle(
-                  fontSize: 15.sp,
-                  fontWeight: FontWeight.w800,
-                  color: muted ? Color(0xFF6F6366) : Color(0xFF231B1D),
-                ),
-              ),
-            ),
-          ],
-        ),
-        curve(),
-      ],
-    );
-  }
+  Widget _priceTab(String price, {bool muted = false}) =>
+      PriceTab(price: price, muted: muted, background: _pageBg);
 
   // ── LIST VIEW CARD ─────────────────────────────────────────────────────────
   Widget _listCard(MarketplaceListing p) {
     final img = p.images.isNotEmpty ? p.images.first.url : '';
     final condColor = _condColor(p.condition);
     final condLabel = _condLabel(p.condition);
-    final int? origPrice = p.originPrice;
+    final double? origPrice = p.originPrice;
     final int? discPct = p.discountPercent;
 
     return GestureDetector(
@@ -1626,7 +1591,7 @@ class _MarketScreenState extends State<MarketScreen> {
                     Row(
                       children: [
                         Text(
-                          '${p.currencySymbol}${p.price}',
+                          '${p.currencySymbol}${formatMoney(p.price)}',
                           style: TextStyle(
                             color: _red,
                             fontSize: 14.sp,
@@ -1636,7 +1601,7 @@ class _MarketScreenState extends State<MarketScreen> {
                         SizedBox(width: 5.w),
                         if (origPrice != null)
                           Text(
-                            '${p.currencySymbol}${origPrice!}',
+                            '${p.currencySymbol}${formatMoney(origPrice)}',
                             style: TextStyle(
                               color: Colors.grey.shade400,
                               fontSize: 11.sp,
@@ -1853,23 +1818,3 @@ Widget _placeholder() => Container(
     child: Icon(Icons.image_outlined, size: 30.sp, color: Colors.grey.shade400),
   ),
 );
-
-/// Fills the bottom-left corner of its box, leaving a concave quarter circle.
-class _CurvePainter extends CustomPainter {
-  final Color color;
-  const _CurvePainter(this.color);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..moveTo(0, 0)
-      ..lineTo(0, size.height)
-      ..lineTo(size.width, size.height)
-      ..arcToPoint(Offset.zero, radius: Radius.circular(size.width))
-      ..close();
-    canvas.drawPath(path, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_CurvePainter old) => old.color != color;
-}

@@ -286,12 +286,15 @@ class MarketController extends GetxController {
                 list = list['banners'] ?? list['items'] ?? list['data'];
               }
             }
-            banners = (list is List ? list : [])
-                .whereType<Map>()
-                .map((e) => BannerModel.fromJson(Map<String, dynamic>.from(e)))
-                .where((b) => b.imageUrl.isNotEmpty || b.title.isNotEmpty)
-                .toList()
-              ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+            banners =
+                (list is List ? list : [])
+                    .whereType<Map>()
+                    .map(
+                      (e) => BannerModel.fromJson(Map<String, dynamic>.from(e)),
+                    )
+                    .where((b) => b.imageUrl.isNotEmpty || b.title.isNotEmpty)
+                    .toList()
+                  ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
           } catch (e, st) {
             log("BANNER PARSE ERROR: $e\n$st");
           }

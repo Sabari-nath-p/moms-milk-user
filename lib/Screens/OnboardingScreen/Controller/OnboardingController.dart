@@ -1,3 +1,4 @@
+import 'package:mommilk_user/Utils/Countries.dart';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
@@ -57,7 +58,8 @@ class Onboardingcontroller extends GetxController {
   final facebookLinkController = TextEditingController();
   final instagramLinkController = TextEditingController();
   DateTime? babyDeliveryDate = null;
-  String selectedCountryCode = "";
+  String selectedCountryCode = ""; // phone code, e.g. "+974"
+  String selectedCountryIso = ""; // e.g. "QA", used for the flag
   String selectedLanguage = "English";
   UserType userType = UserType.buyer;
 
@@ -172,63 +174,6 @@ class Onboardingcontroller extends GetxController {
     }
   }
 
-  final List<Map<String, String>> countryCodes = [
-    {"code": "+1", "country": "United States"},
-    {"code": "+7", "country": "Russian Federation"},
-    {"code": "+20", "country": "Egypt"},
-    {"code": "+27", "country": "South Africa"},
-    {"code": "+30", "country": "Greece"},
-    {"code": "+31", "country": "Netherlands"},
-    {"code": "+32", "country": "Belgium"},
-    {"code": "+33", "country": "France"},
-    {"code": "+34", "country": "Spain"},
-    {"code": "+36", "country": "Hungary"},
-    {"code": "+39", "country": "Italy"},
-    {"code": "+40", "country": "Romania"},
-    {"code": "+41", "country": "Switzerland"},
-    {"code": "+43", "country": "Austria"},
-    {"code": "+44", "country": "United Kingdom"},
-    {"code": "+45", "country": "Denmark"},
-    {"code": "+46", "country": "Sweden"},
-    {"code": "+47", "country": "Norway"},
-    {"code": "+48", "country": "Poland"},
-    {"code": "+49", "country": "Germany"},
-    {"code": "+51", "country": "Peru"},
-    {"code": "+52", "country": "Mexico"},
-    {"code": "+55", "country": "Brazil"},
-    {"code": "+60", "country": "Malaysia"},
-    {"code": "+61", "country": "Australia"},
-    {"code": "+62", "country": "Indonesia"},
-    {"code": "+63", "country": "Philippines"},
-    {"code": "+64", "country": "New Zealand"},
-    {"code": "+65", "country": "Singapore"},
-    {"code": "+66", "country": "Thailand"},
-    {"code": "+81", "country": "Japan"},
-    {"code": "+82", "country": "Korea, Republic of"},
-    {"code": "+84", "country": "Vietnam"},
-    {"code": "+86", "country": "China"},
-    {"code": "+90", "country": "Turkey"},
-    {"code": "+91", "country": "India"},
-    {"code": "+92", "country": "Pakistan"},
-    {"code": "+94", "country": "Sri Lanka"},
-    {"code": "+98", "country": "Iran"},
-    {"code": "+211", "country": "South Sudan"},
-    {"code": "+212", "country": "Morocco"},
-    {"code": "+213", "country": "Algeria"},
-    {"code": "+216", "country": "Tunisia"},
-    {"code": "+218", "country": "Libya"},
-    {"code": "+254", "country": "Kenya"},
-    {"code": "+255", "country": "Tanzania"},
-    {"code": "+256", "country": "Uganda"},
-    {"code": "+260", "country": "Zambia"},
-    {"code": "+263", "country": "Zimbabwe"},
-    {"code": "+265", "country": "Malawi"},
-    {"code": "+266", "country": "Lesotho"},
-    {"code": "+267", "country": "Botswana"},
-    {"code": "+268", "country": "Eswatini"},
-    {"code": "+269", "country": "Comoros"},
-  ];
-
   void createUser() async {
     isLoading = true;
     update();
@@ -273,7 +218,7 @@ class Onboardingcontroller extends GetxController {
         // General account-active flag — always true for a freshly
         // completed profile (both BUYER and DONOR).
         'isAvailable': true,
-       // 'profilePhoto': profilePhotoUrl,
+        // 'profilePhoto': profilePhotoUrl,
       },
       onSuccess: (body) async {
         if (body.statusCode == 201) {
@@ -283,7 +228,7 @@ class Onboardingcontroller extends GetxController {
           user = UserModel.fromJson(body.data["user"]);
           setFcm();
 
-          Get.offAll(                                     
+          Get.offAll(
             () => CreateBabyScreen(),
             transition: Transition.rightToLeft,
           );
@@ -334,24 +279,31 @@ class Onboardingcontroller extends GetxController {
     } else if (!RegExp(r'^[0-9]+$').hasMatch(phoneController.text.trim())) {
       phoneError.value = 'Phone number should contain only digits'.tr;
       isValid = false;
-    } else if (phoneController.text.trim().length < 10) {
-      phoneError.value = 'Phone number must be at least 10 digits long'.tr;
-      isValid = false;
-    } else if (phoneController.text.trim().length > 10) {
-      phoneError.value = 'Phone number cannot exceed 10 digits'.tr;
-      isValid = false;
+    } else {
+      final rule =
+          (Country.byIso(selectedCountryIso)?.phoneRule) ??
+          const PhoneRule(6, 15);
+      final len = phoneController.text.trim().length;
+      if (len < rule.min || len > rule.max) {
+        phoneError.value = rule.min == rule.max
+            ? 'Phone number must be ${rule.min} digits'.tr
+            : 'Phone number must be ${rule.min} to ${rule.max} digits'.tr;
+        isValid = false;
+      }
     }
 
-    if (zipCodeController.text.trim().isEmpty) {
+    final zip = zipCodeController.text.trim();
+    final zipRule = Country.byIso(selectedCountryIso)?.zipRule;
+    if (zipRule != null && !zipRule.required) {
+      // This country has no postal codes: leave it empty.
+    } else if (zip.isEmpty) {
       zipError.value = 'Please enter your zip code'.tr;
       isValid = false;
-    } else if (!RegExp(
-      r'^[0-9A-Za-z\s-]+$',
-    ).hasMatch(zipCodeController.text.trim())) {
-      zipError.value = 'Please enter a valid zip code'.tr;
-      isValid = false;
-    } else if (zipCodeController.text.trim().length < 3) {
-      zipError.value = 'Zip code must be at least 3 characters long'.tr;
+    } else if (!(zipRule?.pattern ?? RegExp(r'^[0-9A-Za-z\s-]{3,10}$'))
+        .hasMatch(zip)) {
+      zipError.value = zipRule == null
+          ? 'Please enter a valid zip code'.tr
+          : '${'Please enter a valid zip code'.tr} (${zipRule.example})';
       isValid = false;
     }
 

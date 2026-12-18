@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:mommilk_user/Utils/Money.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -96,7 +98,10 @@ class _EditListingScreenState extends State<EditListingScreen> {
                 ),
                 title: Text(
                   'Take a Photo'.tr,
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14.sp,
+                  ),
                 ),
                 subtitle: Text(
                   'Open camera and click a photo'.tr,
@@ -136,7 +141,10 @@ class _EditListingScreenState extends State<EditListingScreen> {
                 ),
                 title: Text(
                   'Choose from Gallery'.tr,
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14.sp,
+                  ),
                 ),
                 subtitle: Text(
                   'Select one or more photos'.tr,
@@ -279,8 +287,11 @@ class _EditListingScreenState extends State<EditListingScreen> {
                       _textField(
                         controller: controller.priceController,
                         hint: "e.g. 1500".tr,
-                        keyboardType: TextInputType.number,
-                        prefix: "\$ ",
+                        keyboardType: TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        inputFormatters: moneyInputFormatters,
+                        prefix: AppCurrency.prefix,
                       ),
                     ] else
                       _freeDonationBadge(),
@@ -478,9 +489,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
                               final active = currentImageIndex == i;
                               return AnimatedContainer(
                                 duration: const Duration(milliseconds: 250),
-                                margin: EdgeInsets.symmetric(
-                                  horizontal: 3.w,
-                                ),
+                                margin: EdgeInsets.symmetric(horizontal: 3.w),
                                 height: 8.h,
                                 width: active ? 20.w : 8.w,
                                 decoration: BoxDecoration(
@@ -603,10 +612,12 @@ class _EditListingScreenState extends State<EditListingScreen> {
     required TextEditingController controller,
     required String hint,
     TextInputType? keyboardType,
+    List<TextInputFormatter>? inputFormatters,
     String? prefix,
   }) => TextField(
     controller: controller,
     keyboardType: keyboardType,
+    inputFormatters: inputFormatters,
     decoration: _inputDecoration(hintText: hint, prefix: prefix),
   );
 
@@ -681,7 +692,9 @@ class _EditListingScreenState extends State<EditListingScreen> {
               ),
               SizedBox(height: 2.h),
               Text(
-                "Mark this as a free donation — price will be set to \$0".tr,
+                AppCurrency.localize(
+                  "Mark this as a free donation — price will be set to \$0".tr,
+                ),
                 style: TextStyle(fontSize: 11.sp, color: Colors.grey.shade600),
               ),
             ],
@@ -713,7 +726,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
         ),
         SizedBox(width: 8.w),
         Text(
-          "Free — \$0 (Donation)".tr,
+          AppCurrency.localize("Free — \$0 (Donation)".tr),
           style: TextStyle(
             fontSize: 13.sp,
             fontWeight: FontWeight.w700,

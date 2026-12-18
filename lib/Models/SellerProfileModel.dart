@@ -1,3 +1,4 @@
+import 'package:mommilk_user/Utils/Money.dart';
 import 'dart:convert';
 import 'package:mommilk_user/Models/MarketListingModel.dart';
 
@@ -75,13 +76,13 @@ class SellerListingItem {
   final int userId;
   final String title;
   final String description;
-  final int price;
+  final double price;
   final int? quantity;
   final String category;
   final String? condition;
   final String? zipcode;
   final String? placeName;
-  final int? originPrice;
+  final double? originPrice;
   final DateTime? purchasedOn;
   final String? brand;
   final List<String> materials;
@@ -159,13 +160,13 @@ class SellerListingItem {
       userId: json["userId"] ?? 0,
       title: json["title"] ?? "",
       description: json["description"] ?? "",
-      price: json["price"] ?? 0,
+      price: parseMoney(json["price"]) ?? 0,
       quantity: json["quantity"] as int?,
       category: json["category"] ?? "",
       condition: json["condition"] as String?,
       zipcode: json["zipcode"] as String?,
       placeName: json["placeName"] as String?,
-      originPrice: json["originPrice"] as int?,
+      originPrice: parseMoney(json["originPrice"]),
       purchasedOn: json["purchasedOn"] != null
           ? DateTime.tryParse(json["purchasedOn"])
           : null,
@@ -182,7 +183,7 @@ class SellerListingItem {
           .map((e) => ListingImage.fromJson(e))
           .toList(),
       savedByCount: (json["_count"] as Map<String, dynamic>?)?["savedBy"] ?? 0,
-      currencySymbol: json["currency"]?["symbol"] ?? '\$',
+      currencySymbol: json["currency"]?["symbol"] ?? AppCurrency.symbol,
     );
   }
 }

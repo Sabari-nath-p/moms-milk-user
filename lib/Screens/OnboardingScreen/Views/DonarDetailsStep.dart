@@ -29,7 +29,8 @@ class DonarDetailsStep extends StatelessWidget {
               SizedBox(height: 8.h),
 
               Text(
-                'Please provide additional information to help ensure safe milk donation.'.tr,
+                'Please provide additional information to help ensure safe milk donation.'
+                    .tr,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   color: Colors.black.withOpacity(.9),
                 ),
@@ -79,46 +80,55 @@ class DonarDetailsStep extends StatelessWidget {
               ),
 
               SizedBox(height: 12.h),
-Wrap(
-  spacing: 8.w,
-  runSpacing: 8.h,
-  children: BloodGroup.values.map((bloodGroup) {
-    final isSelected = controller.seletecBloodGroup == bloodGroup;
+              Wrap(
+                spacing: 8.w,
+                runSpacing: 8.h,
+                children: BloodGroup.values.map((bloodGroup) {
+                  final isSelected = controller.seletecBloodGroup == bloodGroup;
 
-    return FilterChip(
-      label: Text(
-        getBloodGroupText(bloodGroup),
-        style: TextStyle(
-          color: isSelected ? Colors.white : Colors.black,   // TEXT COLOR
-          fontWeight: FontWeight.w500,
-        ),
-      ),
+                  return FilterChip(
+                    label: Text(
+                      getBloodGroupText(bloodGroup),
+                      style: TextStyle(
+                        color: isSelected
+                            ? Colors.white
+                            : Colors.black, // TEXT COLOR
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
 
-      // SELECTED STATE
-      selected: isSelected,
-      selectedColor: Theme.of(context).colorScheme.primary.withOpacity(0.9),
+                    // SELECTED STATE
+                    selected: isSelected,
+                    selectedColor: Theme.of(
+                      context,
+                    ).colorScheme.primary.withOpacity(0.9),
 
-      // UNSELECTED STATE → make background white
-      backgroundColor: Colors.white,
+                    // UNSELECTED STATE → make background white
+                    backgroundColor: Colors.white,
 
-      // BORDER FOR UNSELECTED
-      shape: StadiumBorder(
-        side: BorderSide(
-          color: isSelected ? Theme.of(context).colorScheme.primary.withOpacity(0.5) : Colors.black,   // BORDER COLOR
-          width: 1,
-        ),
-      ),
+                    // BORDER FOR UNSELECTED
+                    shape: StadiumBorder(
+                      side: BorderSide(
+                        color: isSelected
+                            ? Theme.of(
+                                context,
+                              ).colorScheme.primary.withOpacity(0.5)
+                            : Colors.black, // BORDER COLOR
+                        width: 1,
+                      ),
+                    ),
 
-      checkmarkColor: Colors.white, // selected checkmark
+                    checkmarkColor: Colors.white, // selected checkmark
 
-      onSelected: (selected) {
-        controller.seletecBloodGroup = selected ? bloodGroup : null;
-        controller.update();
-      },
-    );
-  }).toList(),
-),
-
+                    onSelected: (selected) {
+                      controller.seletecBloodGroup = selected
+                          ? bloodGroup
+                          : null;
+                      controller.update();
+                    },
+                  );
+                }).toList(),
+              ),
 
               SizedBox(height: 32.h),
 
@@ -142,37 +152,36 @@ Wrap(
               SizedBox(height: 16.h),
 
               Column(
-                children:
-                    DonorQuality.values.map((quality) {
-                      final isSelected = controller.selectedQualities.contains(
-                        quality,
-                      );
-                      return CheckboxListTile(
-                        title: Text(
-                          getDonorQualityText(quality),
-                          style: TextStyle(color: Colors.black),
-                        ),
-                        subtitle: _getQualityDescription(quality),
+                children: DonorQuality.values.map((quality) {
+                  final isSelected = controller.selectedQualities.contains(
+                    quality,
+                  );
+                  return CheckboxListTile(
+                    title: Text(
+                      getDonorQualityText(quality),
+                      style: TextStyle(color: Colors.black),
+                    ),
+                    subtitle: _getQualityDescription(quality),
 
-                        value: isSelected,
-                        onChanged: (selected) {
-                          if (selected ?? false)
-                            controller.selectedQualities.add(quality);
-                          else
-                            controller.selectedQualities.remove(quality);
+                    value: isSelected,
+                    onChanged: (selected) {
+                      if (selected ?? false)
+                        controller.selectedQualities.add(quality);
+                      else
+                        controller.selectedQualities.remove(quality);
 
-                          controller.update();
-                        },
-                        side: BorderSide(
-                          color: Colors.black,
-                          width:
-                              1, // You can adjust the width for better visibility
-                        ),
-                        controlAffinity: ListTileControlAffinity.leading,
-                        contentPadding: EdgeInsets.zero,
-                        activeColor: Theme.of(context).colorScheme.primary,
-                      );
-                    }).toList(),
+                      controller.update();
+                    },
+                    side: BorderSide(
+                      color: Colors.black,
+                      width:
+                          1, // You can adjust the width for better visibility
+                    ),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: Theme.of(context).colorScheme.primary,
+                  );
+                }).toList(),
               ),
 
               SizedBox(height: 24.h),
@@ -204,7 +213,8 @@ Wrap(
                     SizedBox(height: 8.h),
 
                     Text(
-                      'Would you be willing to share your medical reports with potential milk recipients if requested?'.tr,
+                      'Would you be willing to share your medical reports with potential milk recipients if requested?'
+                          .tr,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
 
@@ -230,13 +240,11 @@ Wrap(
                               },
                               contentPadding: EdgeInsets.zero,
                               // Use fillColor to control the color in different states.
-                              fillColor: MaterialStateProperty.resolveWith<
-                                Color
-                              >((states) {
+                              fillColor: MaterialStateProperty.resolveWith<Color>((
+                                states,
+                              ) {
                                 if (states.contains(MaterialState.selected)) {
-                                  return Theme.of(
-                                    context,
-                                  ).colorScheme.primary;
+                                  return Theme.of(context).colorScheme.primary;
                                 }
                                 // This sets the unselected circle's border color to white.
                                 return Colors.black;
@@ -260,13 +268,11 @@ Wrap(
                               },
                               contentPadding: EdgeInsets.zero,
                               // Use fillColor to control the color in different states.
-                              fillColor: MaterialStateProperty.resolveWith<
-                                Color
-                              >((states) {
+                              fillColor: MaterialStateProperty.resolveWith<Color>((
+                                states,
+                              ) {
                                 if (states.contains(MaterialState.selected)) {
-                                  return Theme.of(
-                                    context,
-                                  ).colorScheme.primary;
+                                  return Theme.of(context).colorScheme.primary;
                                 }
                                 // This sets the unselected circle's border color to white.
                                 return Colors.black;
@@ -321,19 +327,18 @@ Wrap(
                             value: true,
                             groupValue: controller.isAvailableForDonation,
                             onChanged: (value) {
-                              controller.isAvailableForDonation =
-                                  value ?? true;
+                              controller.isAvailableForDonation = value ?? true;
                               controller.update();
                             },
                             contentPadding: EdgeInsets.zero,
-                            fillColor: MaterialStateProperty.resolveWith<
-                              Color
-                            >((states) {
-                              if (states.contains(MaterialState.selected)) {
-                                return Theme.of(context).colorScheme.primary;
-                              }
-                              return Colors.black;
-                            }),
+                            fillColor: MaterialStateProperty.resolveWith<Color>(
+                              (states) {
+                                if (states.contains(MaterialState.selected)) {
+                                  return Theme.of(context).colorScheme.primary;
+                                }
+                                return Colors.black;
+                              },
+                            ),
                           ),
                         ),
                         Expanded(
@@ -345,19 +350,18 @@ Wrap(
                             value: false,
                             groupValue: controller.isAvailableForDonation,
                             onChanged: (value) {
-                              controller.isAvailableForDonation =
-                                  value ?? true;
+                              controller.isAvailableForDonation = value ?? true;
                               controller.update();
                             },
                             contentPadding: EdgeInsets.zero,
-                            fillColor: MaterialStateProperty.resolveWith<
-                              Color
-                            >((states) {
-                              if (states.contains(MaterialState.selected)) {
-                                return Theme.of(context).colorScheme.primary;
-                              }
-                              return Colors.black;
-                            }),
+                            fillColor: MaterialStateProperty.resolveWith<Color>(
+                              (states) {
+                                if (states.contains(MaterialState.selected)) {
+                                  return Theme.of(context).colorScheme.primary;
+                                }
+                                return Colors.black;
+                              },
+                            ),
                           ),
                         ),
                       ],
@@ -389,7 +393,8 @@ Wrap(
                     SizedBox(width: 12.w),
                     Expanded(
                       child: Text(
-                        'All donors join to support babies in need. We encourage a safe, honest, and trust-based community built on helping families.'.tr,
+                        'All donors join to support babies in need. We encourage a safe, honest, and trust-based community built on helping families.'
+                            .tr,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
                         ),

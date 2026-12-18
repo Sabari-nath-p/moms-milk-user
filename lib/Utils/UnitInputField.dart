@@ -80,8 +80,7 @@ class _UnitInputFieldState extends State<UnitInputField> {
     final mlValue = double.tryParse(widget.controller.text) ?? 0.0;
     final displayValue = mlValue / _selectedUnit.conversionFactorToMl;
 
-    final newText =
-        displayValue > 0 ? displayValue.toStringAsFixed(2) : '';
+    final newText = displayValue > 0 ? displayValue.toStringAsFixed(2) : '';
 
     if (_displayController.text != newText) {
       _displayController.text = newText;
@@ -125,17 +124,17 @@ class _UnitInputFieldState extends State<UnitInputField> {
         ),
 
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r)),
-         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                          borderSide: BorderSide(color: Colors.grey[400]!),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.primary,
-                            width: 2,
-                          ),
-                        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12.r),
+          borderSide: BorderSide(color: Colors.grey[400]!),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12.r),
+          borderSide: BorderSide(
+            color: Theme.of(context).colorScheme.primary,
+            width: 2,
+          ),
+        ),
       ),
     );
   }

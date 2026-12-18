@@ -16,6 +16,7 @@ import 'package:mommilk_user/Screens/SplashScreen/SplashScreen.dart';
 import 'package:mommilk_user/Screens/UpdateScreen/UpdateScreen.dart';
 import 'package:mommilk_user/Services/FCMService.dart';
 import 'package:mommilk_user/Utils/ApiService.dart';
+import 'package:mommilk_user/Utils/DeepLinkService.dart';
 import 'package:mommilk_user/Utils/UpdateChecker.dart';
 import 'package:mommilk_user/Utils/translation.dart';
 import 'package:mommilk_user/firebase_options.dart';
@@ -35,15 +36,17 @@ void main() async {
   // Initialize FCM Service
   await FCMService.initialize();
 
+  // Listen for shared product / seller links
+  DeepLinkService.init();
+
   SharedPreferences pref = await SharedPreferences.getInstance();
   String? userKey = pref.getString("USERKEY");
   int lastBuildCheckVersion = pref.getInt("LAST-CHECK") ?? 0;
 
   final clarityConfig = ClarityConfig(
     projectId: "uznguw2qxf",
-    logLevel:
-        LogLevel
-            .None, // Note: Use "LogLevel.Verbose" value while testing to debug initialization issues.
+    logLevel: LogLevel
+        .None, // Note: Use "LogLevel.Verbose" value while testing to debug initialization issues.
   );
   final info = await PackageInfo.fromPlatform();
   if (userKey != null) {
@@ -78,10 +81,9 @@ void main() async {
               isLogIn: userKey != null,
               showUpdate: true,
               isForce: status == "force",
-              latestBuildVerison:
-                  (Platform.isAndroid)
-                      ? config.currentBuildNoAndroid ?? 0
-                      : config.currentBuildNoIos ?? 0,
+              latestBuildVerison: (Platform.isAndroid)
+                  ? config.currentBuildNoAndroid ?? 0
+                  : config.currentBuildNoIos ?? 0,
             ),
             clarityConfig: clarityConfig,
           ),
@@ -121,16 +123,15 @@ class MomsMilkApp extends StatelessWidget {
 
             locale: Locale('en'), // default language
             fallbackLocale: Locale('en'),
-            home:
-                (showUpdate)
-                    ? UpdateScreen(
-                      isLogin: isLogIn,
-                      isForce: isForce,
-                      versionNumber: latestBuildVerison,
-                    )
-                    : (isLogIn)
-                    ? MainDashboard()
-                    : SplashScreen(),
+            home: (showUpdate)
+                ? UpdateScreen(
+                    isLogin: isLogIn,
+                    isForce: isForce,
+                    versionNumber: latestBuildVerison,
+                  )
+                : (isLogIn)
+                ? MainDashboard()
+                : SplashScreen(),
           );
         },
       ),

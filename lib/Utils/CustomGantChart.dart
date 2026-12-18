@@ -221,7 +221,12 @@ class _CustomScheduleChartState extends State<CustomScheduleChart> {
   Widget build(BuildContext context) {
     return Container(
       color: widget.style.backgroundColor,
-      child: Column(children: [_buildHeader(), Expanded(child: _buildBody())]),
+      child: Column(
+        children: [
+          _buildHeader(),
+          Expanded(child: _buildBody()),
+        ],
+      ),
     );
   }
 
@@ -337,10 +342,9 @@ class _GridPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final gridPaint =
-        Paint()
-          ..color = style.gridLineColor
-          ..strokeWidth = style.gridLineWidth;
+    final gridPaint = Paint()
+      ..color = style.gridLineColor
+      ..strokeWidth = style.gridLineWidth;
 
     // Draw horizontal grid lines (for hours)
     for (int i = 0; i <= 24; i++) {
@@ -371,17 +375,17 @@ class _GridPainter extends CustomPainter {
         60 *
         style.hourRowHeight;
 
-    final durationInMinutes =
-        activity.endTime.difference(activity.startTime).inMinutes;
+    final durationInMinutes = activity.endTime
+        .difference(activity.startTime)
+        .inMinutes;
     final height = durationInMinutes / 60 * style.hourRowHeight;
 
     final rect = Rect.fromLTWH(x, y, style.dayColumnWidth, height);
 
-    final activityPaint =
-        Paint()
-          ..color =
-              style.activityTypeColors[activity.type] ??
-              style.activityTypeColors['default']!;
+    final activityPaint = Paint()
+      ..color =
+          style.activityTypeColors[activity.type] ??
+          style.activityTypeColors['default']!;
 
     canvas.drawRect(rect.deflate(2.0), activityPaint); // Deflate for padding
 

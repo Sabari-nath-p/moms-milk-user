@@ -23,10 +23,9 @@ class SearchDonarModel {
     hasAcceptedRequest = json['hasAcceptedRequest'];
     hasPendingRequest = json['hasPendingRequest'];
     donorPhoneNumber = json['donorPhoneNumber'];
-    location =
-        json['location'] != null
-            ? new Location.fromJson(json['location'])
-            : null;
+    location = json['location'] != null
+        ? new Location.fromJson(json['location'])
+        : null;
   }
 
   Map<String, dynamic> toJson() {

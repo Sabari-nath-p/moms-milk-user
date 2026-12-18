@@ -11,7 +11,6 @@ import 'package:http/http.dart' as http;
 import 'package:mommilk_user/Screens/AuthenticationScreen/AuthenticationScreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 class ResponseModel {
   int statusCode;
   var data;
@@ -115,8 +114,11 @@ class ApiService {
           throw Exception('Unsupported HTTP method: $method');
       }
     } on TimeoutException {
-      log("[ $method ] $endpoint ==> TIMED OUT after ${requestTimeout.inSeconds}s");
-      const msg = 'Request timed out. Please check your connection and try again.';
+      log(
+        "[ $method ] $endpoint ==> TIMED OUT after ${requestTimeout.inSeconds}s",
+      );
+      const msg =
+          'Request timed out. Please check your connection and try again.';
       if (onNetworkError != null) {
         onNetworkError(msg);
       } else if (onError != null) {
@@ -141,7 +143,9 @@ class ApiService {
       if (onError != null) {
         onError(e);
       } else {
-        Fluttertoast.showToast(msg: 'Something went wrong. Please try again.'.tr);
+        Fluttertoast.showToast(
+          msg: 'Something went wrong. Please try again.'.tr,
+        );
       }
       return;
     }

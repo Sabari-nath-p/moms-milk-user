@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["SL297X7533.com.momsmilk.app"],
+        "components": [
+          { "/": "/product/*" },
+          { "/": "/seller/*" }
+        ]
+      }
+    ]
+  }
+}

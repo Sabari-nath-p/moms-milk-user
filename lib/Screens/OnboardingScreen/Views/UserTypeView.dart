@@ -42,7 +42,8 @@ class UserTypeStep extends StatelessWidget {
                 title: 'I have Milk'.tr,
                 subtitle: 'I want to donate breast milk'.tr,
                 description:
-                    'Sharing your excess breast milk safely and track your baby activity'.tr,
+                    'Sharing your excess breast milk safely and track your baby activity'
+                        .tr,
                 icon: Icons.favorite,
                 isSelected: controller.userType == UserType.donor,
                 onTap: () {
@@ -90,16 +91,12 @@ class UserTypeStep extends StatelessWidget {
                 padding: EdgeInsets.all(16.r),
                 decoration: BoxDecoration(
                   gradient: AppTheme.buttonCardGradient,
-                   color: Theme.of(context)
-                      .colorScheme
-                      .primary
-                      .withOpacity(0.1),
+                  color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12.r),
                   border: Border.all(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .primary
-                        .withOpacity(0.3),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.primary.withOpacity(0.3),
                   ),
                 ),
                 child: Row(
@@ -111,7 +108,8 @@ class UserTypeStep extends StatelessWidget {
                     SizedBox(width: 12.w),
                     Expanded(
                       child: Text(
-                        'Find milk donors near you. Review profiles and connect safely based on your comfort and judgment.'.tr,
+                        'Find milk donors near you. Review profiles and connect safely based on your comfort and judgment.'
+                            .tr,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
                         ),
@@ -142,15 +140,14 @@ class UserTypeStep extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(20.r),
         decoration: BoxDecoration(
-         // color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+          // color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
           gradient: AppTheme.CardGradient,
 
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
-            color:
-                isSelected
-                    ? Theme.of(context).colorScheme.primary
-                    : Colors.transparent,
+            color: isSelected
+                ? Theme.of(context).colorScheme.primary
+                : Colors.transparent,
             width: isSelected ? 2 : 1,
           ),
           boxShadow: [
@@ -169,10 +166,9 @@ class UserTypeStep extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.all(12.r),
                   decoration: BoxDecoration(
-                    color:
-                        isSelected
-                            ? Theme.of(context).colorScheme.primary
-                            : Colors.grey[100],
+                    color: isSelected
+                        ? Theme.of(context).colorScheme.primary
+                        : Colors.grey[100],
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                   child: Icon(
@@ -192,10 +188,9 @@ class UserTypeStep extends StatelessWidget {
                         title,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
-                          color:
-                              isSelected
-                                  ? Theme.of(context).colorScheme.primary
-                                  : null,
+                          color: isSelected
+                              ? Theme.of(context).colorScheme.primary
+                              : null,
                         ),
                       ),
                       Text(
@@ -231,10 +226,9 @@ class UserTypeStep extends StatelessWidget {
                         Icon(
                           Icons.check,
                           size: 16.sp,
-                          color:
-                              isSelected
-                                  ? Theme.of(context).colorScheme.primary
-                                  : Colors.white.withOpacity(.9),
+                          color: isSelected
+                              ? Theme.of(context).colorScheme.primary
+                              : Colors.white.withOpacity(.9),
                         ),
                         SizedBox(width: 8.w),
                         Text(

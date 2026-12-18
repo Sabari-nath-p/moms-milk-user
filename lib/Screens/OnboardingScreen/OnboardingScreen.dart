@@ -67,7 +67,8 @@ class OnboardingScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                           'Step ${controller.currentStep + 1} of ${controller.totalStep}'.tr,
+                            'Step ${controller.currentStep + 1} of ${controller.totalStep}'
+                                .tr,
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                           Text(
@@ -87,43 +88,33 @@ class OnboardingScreen extends StatelessWidget {
                 // Navigation Buttons
                 Container(
                   padding: EdgeInsets.all(16.r),
-                  margin: EdgeInsets.only(bottom: 20.h, left: 16.w, right: 16.w),
+                  margin: EdgeInsets.only(
+                    bottom: 20.h,
+                    left: 16.w,
+                    right: 16.w,
+                  ),
                   child: Row(
                     children: [
-
                       if (controller.currentStep > 0)
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: controller.previousStep,
+                            child: Text('Previous'.tr),
+                          ),
+                        ),
+                      if (controller.currentStep > 0) SizedBox(width: 16.w),
                       Expanded(
-                        child: OutlinedButton(
-                          onPressed: controller.previousStep,
-                          child: Text('Previous'.tr),
-                        ),
-                      ),
-                    if (controller.currentStep > 0) SizedBox(width: 16.w),
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: AppTheme.roundButtonGradient,
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                        child: ElevatedButton(
-                         onPressed: controller.isLoading ? null : () {
-  controller.nextStep();
-},
-
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shadowColor: Colors.transparent,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8.r),
-                            ),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: AppTheme.roundButtonGradient,
+                            borderRadius: BorderRadius.circular(8.r),
                           ),
                           child: ElevatedButton(
-                            onPressed:
-                                controller.isLoading
-                                    ? null
-                                    : () {
-                                      controller.nextStep();
-                                    },
+                            onPressed: controller.isLoading
+                                ? null
+                                : () {
+                                    controller.nextStep();
+                                  },
 
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.transparent,
@@ -132,9 +123,22 @@ class OnboardingScreen extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(8.r),
                               ),
                             ),
-                            child:
-                                controller.isLoading
-                                    ? SizedBox(
+                            child: ElevatedButton(
+                              onPressed: controller.isLoading
+                                  ? null
+                                  : () {
+                                      controller.nextStep();
+                                    },
+
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                shadowColor: Colors.transparent,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8.r),
+                                ),
+                              ),
+                              child: controller.isLoading
+                                  ? SizedBox(
                                       height: 20.h,
                                       width: 20.w,
                                       child: CircularProgressIndicator(
@@ -142,14 +146,14 @@ class OnboardingScreen extends StatelessWidget {
                                         color: Colors.white,
                                       ),
                                     )
-                                    : Text(
+                                  : Text(
                                       "Continue".tr,
                                       style: TextStyle(color: Colors.white),
                                     ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
                     ],
                   ),
                 ),
@@ -163,7 +167,7 @@ class OnboardingScreen extends StatelessWidget {
 
   Widget _buildCurrentStep() {
     Onboardingcontroller controller = Get.find();
-    
+
     switch (controller.currentStep) {
       case 0:
         return UserDetailsStep();

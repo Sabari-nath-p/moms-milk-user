@@ -1,3 +1,4 @@
+import 'package:mommilk_user/Utils/Money.dart';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
@@ -22,7 +23,7 @@ class MyListingsController extends GetxController {
   bool hasError = false;
 
   /// Selected tab: "ACTIVE" (everything not sold) or "SOLD".
-  String statusFilter = "ACTIVE";
+  String statusFilter = "ALL"; // active + sold together
 
   /// Local search over title and description.
   String searchQuery = "";
@@ -56,7 +57,8 @@ class MyListingsController extends GetxController {
     final category = activeCategory;
     return listings.where((e) {
       final isSold = e["status"] == "SOLD";
-      if (statusFilter == "SOLD" ? !isSold : isSold) return false;
+      if (statusFilter == "SOLD" && !isSold) return false;
+      if (statusFilter == "ACTIVE" && isSold) return false;
       if (category != "ALL" && e["category"] != category) return false;
       if (query.isEmpty) return true;
       return (e["title"] ?? "").toString().toLowerCase().contains(query) ||
@@ -195,7 +197,9 @@ class MyListingsController extends GetxController {
           final data = response.data;
           titleController.text = data["title"] ?? "";
           descriptionController.text = data["description"] ?? "";
-          priceController.text = data["price"].toString();
+          priceController.text = moneyPayload(
+            parseMoney(data["price"]) ?? 0,
+          ).toString();
           zipcodeController.text = data["zipcode"] ?? "";
           placeController.text = data["placeName"] ?? "";
           selectedCategory = data["category"] ?? "CRADLES";
@@ -339,7 +343,7 @@ class MyListingsController extends GetxController {
     // to 0 regardless of what's sent.
     if (!(isMilk && isDonation) &&
         (priceController.text.trim().isEmpty ||
-            int.tryParse(priceController.text.trim()) == null)) {
+            parseMoney(priceController.text) == null)) {
       Get.snackbar(
         'Error',
         'Enter a valid price.',
@@ -410,7 +414,7 @@ class MyListingsController extends GetxController {
           )
           .toList();
 
-      final priceInt = int.tryParse(priceController.text.trim()) ?? 0;
+      final priceInt = moneyPayload(parseMoney(priceController.text) ?? 0);
       final quantityInt = int.tryParse(quantityController.text.trim());
 
       // Milk listings send ONLY the fields the milk payload needs — no

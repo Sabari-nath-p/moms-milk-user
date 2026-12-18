@@ -7,12 +7,16 @@ class AppTranslations extends Translations {
       "SPECIAL OFFER": "OFERTA ESPECIAL",
       "NEW ARRIVALS": "NUEVOS PRODUCTOS",
       "COMMUNITY": "COMUNIDAD",
-      "Quality Baby Products\nat Great Prices": "Productos para bebé de calidad\na excelentes precios",
-      "Give pre-loved items a new home\nand make a difference": "Dale un nuevo hogar a artículos usados\ny marca la diferencia",
+      "Quality Baby Products\nat Great Prices":
+          "Productos para bebé de calidad\na excelentes precios",
+      "Give pre-loved items a new home\nand make a difference":
+          "Dale un nuevo hogar a artículos usados\ny marca la diferencia",
       "Fresh Listings\nEvery Day": "Nuevas publicaciones\ntodos los días",
-      "Browse new pre-loved finds from\ntrusted parents near you": "Descubre nuevos artículos usados de\npadres de confianza cerca de ti",
+      "Browse new pre-loved finds from\ntrusted parents near you":
+          "Descubre nuevos artículos usados de\npadres de confianza cerca de ti",
       "Sell What You\nNo Longer Need": "Vende lo que\nya no necesitas",
-      "List your baby items in minutes\nand help another family": "Publica tus artículos de bebé en minutos\ny ayuda a otra familia",
+      "List your baby items in minutes\nand help another family":
+          "Publica tus artículos de bebé en minutos\ny ayuda a otra familia",
       "Up to": "Hasta",
       "OFF": "DCTO",
       "Just In": "Recién llegado",
@@ -21,10 +25,12 @@ class AppTranslations extends Translations {
       "Shop Now": "Comprar ahora",
       "Search for baby products...": "Buscar artículos para bebé...",
       "Add Your Product": "Agrega tu producto",
-      "List your pre-loved baby items and help another family": "Publica tus artículos de bebé usados y ayuda a otra familia",
+      "List your pre-loved baby items and help another family":
+          "Publica tus artículos de bebé usados y ayuda a otra familia",
       "Add Product": "Agregar producto",
       "Find Trusted Donors": "Encuentra donantes de confianza",
-      "Connect with verified milk donors near you": "Conéctate con donantes de leche verificadas cerca de ti",
+      "Connect with verified milk donors near you":
+          "Conéctate con donantes de leche verificadas cerca de ti",
       "Search": "Buscar",
       "Featured Products": "Productos destacados",
       "View All": "Ver todo",
@@ -37,9 +43,11 @@ class AppTranslations extends Translations {
       "Price *": "Precio *",
       "Milk": "Leche",
       "Free Donation": "Donación gratuita",
-      "Mark this as a free donation — price will be set to \$0": "Marca esto como donación gratuita — el precio será \$0",
+      "Mark this as a free donation — price will be set to \$0":
+          "Marca esto como donación gratuita — el precio será \$0",
       "Featured Listing": "Publicación destacada",
-      "Show this listing in the Featured Products section": "Mostrar esta publicación en la sección de Productos destacados",
+      "Show this listing in the Featured Products section":
+          "Mostrar esta publicación en la sección de Productos destacados",
       "Free — \$0 (Donation)": "Gratis — \$0 (Donación)",
       "Tell us more about the item": "Cuéntanos más sobre el artículo",
       "FREE": "GRATIS",
@@ -53,7 +61,8 @@ class AppTranslations extends Translations {
       "Baby Item": "Artículo para bebé",
       "List a pre-loved baby product": "Publica un producto de bebé usado",
       "Breast Milk": "Leche materna",
-      "List milk to sell or donate for free": "Publica leche para vender o donar gratis",
+      "List milk to sell or donate for free":
+          "Publica leche para vender o donar gratis",
       "You've seen all items": "Has visto todos los artículos",
       "Seller Profile": "Perfil del vendedor",
       "No active listings": "No hay publicaciones activas",
@@ -676,15 +685,15 @@ class AppTranslations extends Translations {
       "BOOKS": "LIBROS",
       "EDUCATIONAL": "EDUCATIVO",
       "OTHER": "OTRO",
-      "Product Details" : "Detalles del producto",
-      "Product Description" : "Descripción del producto",
-      "About Seller" : "Acerca del vendedor",
-      "No product found" : "No se encontró ningún producto",
-      "List an Item" : "Publicar un artículo",
-      "Post Item" : "Publicar artículo",
-      "Chat With Seller" : "Chatear con el vendedor",
-      "Market" : "Mercado",
-       "Marketplace": "Mercado",
+      "Product Details": "Detalles del producto",
+      "Product Description": "Descripción del producto",
+      "About Seller": "Acerca del vendedor",
+      "No product found": "No se encontró ningún producto",
+      "List an Item": "Publicar un artículo",
+      "Post Item": "Publicar artículo",
+      "Chat With Seller": "Chatear con el vendedor",
+      "Market": "Mercado",
+      "Marketplace": "Mercado",
       "Buy and sell pre-loved baby products":
           "Compra y vende artículos de bebé usados",
       "Search for baby products": "Buscar artículos para bebé",
@@ -851,9 +860,8 @@ class AppTranslations extends Translations {
       "Within": "En un radio de",
       "Distance": "Distancia",
 
-     
       "Under": "Menos de",
-     
+
       // ── Add Item screen ────────────────────────────────────────────────────
       "Buyers save": "Los compradores ahorran",
       "off": "de descuento",
@@ -875,7 +883,7 @@ class AppTranslations extends Translations {
       "Delete Listing": "Eliminar publicación",
       "Are you sure you want to delete this listing?":
           "¿Estás seguro de que deseas eliminar esta publicación?",
-"less than a month": "menos de un mes",
+      "less than a month": "menos de un mes",
       "CLOTHING": "ROPA",
       "STROLLERS": "COCHECITOS",
       "CRADLES": "CUNAS",
@@ -887,8 +895,6 @@ class AppTranslations extends Translations {
       "BOOKS": "LIBROS",
       "EDUCATIONAL": "EDUCATIVO",
       "OTHER": "OTRO",
-      
-    
     },
   };
 }

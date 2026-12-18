@@ -1,3 +1,4 @@
+import 'package:mommilk_user/Utils/Money.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -413,14 +414,14 @@ class _AddItemScreenState extends State<AddItemScreen> {
           _snack('Enter price');
           return false;
         }
-        final priceInt = int.tryParse(price);
+        final priceInt = parseMoney(price);
         if (priceInt == null || priceInt <= 0) {
           _snack('Enter a valid price');
           return false;
         }
         final origText = controller.originalPriceController.text.trim();
         if (origText.isNotEmpty) {
-          final origInt = int.tryParse(origText);
+          final origInt = parseMoney(origText);
           if (origInt == null || origInt <= 0) {
             _snack('Enter a valid original price');
             return false;
@@ -694,7 +695,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
         ),
         SizedBox(height: 4.h),
         Text(
-         'Good photos sell faster! (@count/@max)'.trParams({
+          'Good photos sell faster! (@count/@max)'.trParams({
             'count': '${ctrl.selectedImages.length}',
             'max': '$_kMaxPhotos',
           }),
@@ -833,7 +834,9 @@ class _AddItemScreenState extends State<AddItemScreen> {
             padding: EdgeInsets.symmetric(vertical: 3.h),
             decoration: BoxDecoration(
               color: _kRed,
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(10.r)),
+              borderRadius: BorderRadius.vertical(
+                bottom: Radius.circular(10.r),
+              ),
             ),
             child: Text(
               'Primary'.tr,
@@ -903,7 +906,10 @@ class _AddItemScreenState extends State<AddItemScreen> {
               children: [
                 Icon(Icons.check, color: _kRed, size: 14.sp),
                 SizedBox(width: 6.w),
-                Text(t, style: TextStyle(fontSize: 12.sp, color: _kSubLabel)),
+                Text(
+                  t,
+                  style: TextStyle(fontSize: 12.sp, color: _kSubLabel),
+                ),
               ],
             ),
           ),
@@ -940,17 +946,19 @@ class _AddItemScreenState extends State<AddItemScreen> {
       SizedBox(height: 16.h),
 
       _fieldLabel('Category *'.tr),
-      widget.isMilk ? _lockedMilkCategoryField() : _dropdownField<String>(
-        value: ctrl.selectedCategory,
-        items: _categories,
-        leadingIcon: Icons.category_outlined,
-        iconColor: _kRed,
-        label: _catLabel,
-        onChanged: (v) {
-          ctrl.selectedCategory = v!;
-          ctrl.update();
-        },
-      ),
+      widget.isMilk
+          ? _lockedMilkCategoryField()
+          : _dropdownField<String>(
+              value: ctrl.selectedCategory,
+              items: _categories,
+              leadingIcon: Icons.category_outlined,
+              iconColor: _kRed,
+              label: _catLabel,
+              onChanged: (v) {
+                ctrl.selectedCategory = v!;
+                ctrl.update();
+              },
+            ),
       SizedBox(height: 16.h),
 
       if (!widget.isMilk) ...[
@@ -1014,9 +1022,11 @@ class _AddItemScreenState extends State<AddItemScreen> {
                   _inputField(
                     controller: ctrl.priceController,
                     hint: '1500',
-                    prefix: '\$ ',
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    prefix: AppCurrency.prefix,
+                    keyboardType: TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: moneyInputFormatters,
                   ),
                 ],
               ),
@@ -1030,9 +1040,11 @@ class _AddItemScreenState extends State<AddItemScreen> {
                   _inputField(
                     controller: ctrl.originalPriceController,
                     hint: '2999',
-                    prefix: '\$ ',
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    prefix: AppCurrency.prefix,
+                    keyboardType: TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: moneyInputFormatters,
                   ),
                 ],
               ),
@@ -1056,7 +1068,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
               Icon(Icons.local_offer_outlined, color: _kGreen, size: 14.sp),
               SizedBox(width: 6.w),
               Text(
-                '${'Buyers save'.tr} \$${ctrl.savings} (${ctrl.discountPercent}% ${'off'.tr})',
+                '${'Buyers save'.tr} ${AppCurrency.symbol}${formatMoney(ctrl.savings ?? 0)} (${ctrl.discountPercent}% ${'off'.tr})',
                 style: TextStyle(
                   fontSize: 11.sp,
                   color: _kGreen,
@@ -1170,9 +1182,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
     decoration: BoxDecoration(
       color: ctrl.isDonation ? Color(0xFFF0FDF4) : Colors.white,
       borderRadius: BorderRadius.circular(10.r),
-      border: Border.all(
-        color: ctrl.isDonation ? Color(0xFFBBF7D0) : _kBorder,
-      ),
+      border: Border.all(color: ctrl.isDonation ? Color(0xFFBBF7D0) : _kBorder),
     ),
     child: Row(
       children: [
@@ -1204,7 +1214,9 @@ class _AddItemScreenState extends State<AddItemScreen> {
               ),
               SizedBox(height: 2.h),
               Text(
-                'Mark this as a free donation — price will be set to \$0'.tr,
+                AppCurrency.localize(
+                  'Mark this as a free donation — price will be set to \$0'.tr,
+                ),
                 style: TextStyle(fontSize: 11.sp, color: _kSubLabel),
               ),
             ],
@@ -1225,9 +1237,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
     decoration: BoxDecoration(
       color: ctrl.isFeatured ? Color(0xFFFFF7ED) : Colors.white,
       borderRadius: BorderRadius.circular(10.r),
-      border: Border.all(
-        color: ctrl.isFeatured ? Color(0xFFFED7AA) : _kBorder,
-      ),
+      border: Border.all(color: ctrl.isFeatured ? Color(0xFFFED7AA) : _kBorder),
     ),
     child: Row(
       children: [
@@ -1287,7 +1297,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
         Icon(Icons.card_giftcard_outlined, color: _kGreen, size: 16.sp),
         SizedBox(width: 8.w),
         Text(
-          'Free — \$0 (Donation)'.tr,
+          AppCurrency.localize('Free — \$0 (Donation)'.tr),
           style: TextStyle(
             fontSize: 13.sp,
             fontWeight: FontWeight.w700,
@@ -1507,8 +1517,8 @@ class _AddItemScreenState extends State<AddItemScreen> {
   // ══════════════════════════════════════════════════════════════════════════
 
   Widget _reviewStep(AddMarketplaceController ctrl) {
-    final price = int.tryParse(ctrl.priceController.text.trim()) ?? 0;
-    final origPrice = int.tryParse(ctrl.originalPriceController.text.trim());
+    final price = parseMoney(ctrl.priceController.text) ?? 0;
+    final origPrice = parseMoney(ctrl.originalPriceController.text);
     final disc = ctrl.discountPercent;
 
     return Column(
@@ -1606,7 +1616,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
                         Text(
                           (widget.isMilk && ctrl.isDonation)
                               ? 'FREE'.tr
-                              : '\$$price',
+                              : '${AppCurrency.symbol}${formatMoney(price)}',
                           style: TextStyle(
                             color: (widget.isMilk && ctrl.isDonation)
                                 ? _kGreen
@@ -1619,7 +1629,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
                         if (origPrice != null &&
                             !(widget.isMilk && ctrl.isDonation))
                           Text(
-                            '\$$origPrice',
+                            '${AppCurrency.symbol}${formatMoney(origPrice)}',
                             style: TextStyle(
                               color: _kSubLabel,
                               fontSize: 13.sp,
@@ -1745,8 +1755,8 @@ class _AddItemScreenState extends State<AddItemScreen> {
                 (widget.isMilk && ctrl.isDonation)
                     ? 'Free'.tr
                     : disc != null
-                    ? '\$$price (${disc}% off)\nOriginal: \$${ctrl.originalPriceController.text}'
-                    : '\$$price',
+                    ? '${AppCurrency.symbol}${formatMoney(price)} (${disc}% off)\nOriginal: ${AppCurrency.symbol}${formatMoney(origPrice ?? 0)}'
+                    : '${AppCurrency.symbol}${formatMoney(price)}',
               ),
               if (ctrl.materials.isNotEmpty) ...[
                 _reviewDivider(),
@@ -1840,7 +1850,10 @@ class _AddItemScreenState extends State<AddItemScreen> {
       children: [
         Icon(icon, size: 16.sp, color: iconColor),
         SizedBox(width: 10.w),
-        Text(label, style: TextStyle(fontSize: 13.sp, color: _kSubLabel)),
+        Text(
+          label,
+          style: TextStyle(fontSize: 13.sp, color: _kSubLabel),
+        ),
         SizedBox(width: 8.w),
         Expanded(
           child: Text(
@@ -1863,7 +1876,10 @@ class _AddItemScreenState extends State<AddItemScreen> {
       children: [
         Icon(Icons.color_lens_outlined, size: 16.sp, color: _kSubLabel),
         SizedBox(width: 10.w),
-        Text(label, style: TextStyle(fontSize: 13.sp, color: _kSubLabel)),
+        Text(
+          label,
+          style: TextStyle(fontSize: 13.sp, color: _kSubLabel),
+        ),
         Spacer(),
         Row(
           children: colors
@@ -1911,7 +1927,8 @@ class _AddItemScreenState extends State<AddItemScreen> {
     }
   }
 
-  Widget _reviewDivider() => Divider(height: 1.h, color: _kBorder, indent: 40.w);
+  Widget _reviewDivider() =>
+      Divider(height: 1.h, color: _kBorder, indent: 40.w);
 
   Widget _bottomBar(AddMarketplaceController ctrl) => Container(
     padding: EdgeInsets.fromLTRB(
@@ -1948,7 +1965,10 @@ class _AddItemScreenState extends State<AddItemScreen> {
                 children: [
                   Text(
                     _stepNext[_step],
-                    style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   SizedBox(width: 6.w),
                   Icon(Icons.arrow_forward_ios, size: 13.sp),

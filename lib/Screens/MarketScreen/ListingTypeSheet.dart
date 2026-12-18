@@ -76,9 +76,9 @@ void showListingTypeSheet(BuildContext context, {VoidCallback? onListed}) {
               ),
               onTap: () {
                 Navigator.pop(sheetContext);
-                Get.to(() => AddItemScreen(isMilk: false))?.then(
-                  (_) => onListed?.call(),
-                );
+                Get.to(
+                  () => AddItemScreen(isMilk: false),
+                )?.then((_) => onListed?.call());
               },
             ),
             Divider(height: 1),
@@ -91,7 +91,11 @@ void showListingTypeSheet(BuildContext context, {VoidCallback? onListed}) {
                   color: _kRedLight,
                   borderRadius: BorderRadius.circular(10.r),
                 ),
-                child: Icon(Icons.water_drop_outlined, color: _kRed, size: 22.sp),
+                child: Icon(
+                  Icons.water_drop_outlined,
+                  color: _kRed,
+                  size: 22.sp,
+                ),
               ),
               title: Text(
                 'Breast Milk'.tr,
@@ -108,9 +112,9 @@ void showListingTypeSheet(BuildContext context, {VoidCallback? onListed}) {
               ),
               onTap: () {
                 Navigator.pop(sheetContext);
-                Get.to(() => AddItemScreen(isMilk: true))?.then(
-                  (_) => onListed?.call(),
-                );
+                Get.to(
+                  () => AddItemScreen(isMilk: true),
+                )?.then((_) => onListed?.call());
               },
             ),
           ],

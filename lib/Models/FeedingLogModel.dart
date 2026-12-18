@@ -30,22 +30,22 @@ class FeedingLogModel {
   FeedingLogModel.fromJson(Map<String, dynamic> json)
     : feedingDate = DateTime.parse(json['feedingDate']),
       startTime = DateTime.parse(json['startTime']),
-      endTime =
-          json['endTime'] != null ? DateTime.parse(json['endTime']) : null,
+      endTime = json['endTime'] != null
+          ? DateTime.parse(json['endTime'])
+          : null,
       feedType = FeedType.values.firstWhere(
         (e) =>
             e.name.toUpperCase() == json['feedType'].toString().toUpperCase(),
         orElse: () => FeedType.BREAST,
       ),
-      position =
-          json['position'] != null
-              ? FeedPosition.values.firstWhere(
-                (e) =>
-                    e.name.toUpperCase() ==
-                    json['position'].toString().toUpperCase(),
-                orElse: () => FeedPosition.LEFT,
-              )
-              : null {
+      position = json['position'] != null
+          ? FeedPosition.values.firstWhere(
+              (e) =>
+                  e.name.toUpperCase() ==
+                  json['position'].toString().toUpperCase(),
+              orElse: () => FeedPosition.LEFT,
+            )
+          : null {
     id = json['id'];
     amount = json['amount'];
     note = json['note'];

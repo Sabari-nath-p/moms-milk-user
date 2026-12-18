@@ -96,7 +96,9 @@ class _TimePickerFieldState extends State<TimePickerField> {
               color: Theme.of(context).colorScheme.primary,
             ),
 
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r)),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12.r),
+            ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12.r),
               borderSide: BorderSide(color: Colors.black.withOpacity(.2)),

@@ -26,7 +26,9 @@ class BannerModel {
     final mobile = (json['mobileImageUrl'] ?? '').toString();
     return BannerModel(
       id: json['id'] ?? 0,
-      imageUrl: mobile.isNotEmpty ? mobile : (json['imageUrl'] ?? '').toString(),
+      imageUrl: mobile.isNotEmpty
+          ? mobile
+          : (json['imageUrl'] ?? '').toString(),
       title: json['title'] ?? '',
       subtitle: json['subtitle'] ?? '',
       targetType: json['targetType'] ?? '',

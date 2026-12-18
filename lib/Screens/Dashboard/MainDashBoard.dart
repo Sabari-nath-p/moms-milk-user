@@ -20,6 +20,7 @@ import 'package:mommilk_user/Screens/SearchBuyerScreen/SearchBuyerScreen.dart';
 import 'package:mommilk_user/Screens/SearchDonarScreen/SearchDonarScreen.dart';
 import 'package:mommilk_user/Screens/TrackerScreen/TrackerScreen.dart';
 import 'package:mommilk_user/Utils/Constants.dart';
+import 'package:mommilk_user/Utils/DeepLinkService.dart';
 import 'package:mommilk_user/theme/app_theme.dart';
 
 class MainDashboard extends StatelessWidget {
@@ -28,6 +29,11 @@ class MainDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     DashboardController controller = Get.put(DashboardController());
+
+    // Open a product / seller link that arrived while the app was closed
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => DeepLinkService.consumePending(),
+    );
 
     // Homecontroller / Chatcontroller used to get registered implicitly as a
     // side effect of Homescreen() being built on tab 0 (its field initializers

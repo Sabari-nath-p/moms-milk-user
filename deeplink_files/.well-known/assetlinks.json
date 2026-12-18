@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.app.momsmilk",
+      "sha256_cert_fingerprints": [
+        "3E:1F:AA:26:6B:28:ED:B7:B0:44:4A:F1:EA:3F:71:72:8B:27:A7:B5:38:68:DE:08:42:D3:A7:44:3F:AE:77:58"
+      ]
+    }
+  }
+]

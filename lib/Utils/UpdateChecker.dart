@@ -8,15 +8,13 @@ String getAppUpdateStatus({
   required AppConfig config,
   required int lastCheckVersion,
 }) {
-  final int? minimumVersion =
-      Platform.isAndroid
-          ? config.minumBuildNoAndroid
-          : config.minumBuildNoVerIos;
+  final int? minimumVersion = Platform.isAndroid
+      ? config.minumBuildNoAndroid
+      : config.minumBuildNoVerIos;
 
-  final int? latestVersion =
-      Platform.isAndroid
-          ? config.currentBuildNoAndroid
-          : config.currentBuildNoIos;
+  final int? latestVersion = Platform.isAndroid
+      ? config.currentBuildNoAndroid
+      : config.currentBuildNoIos;
 
   // Safety check
   if (minimumVersion == null || latestVersion == null) {

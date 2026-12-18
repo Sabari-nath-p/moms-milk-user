@@ -1,3 +1,4 @@
+import 'package:mommilk_user/Utils/Money.dart';
 import 'package:get/get.dart';
 
 class MarketplaceListing {
@@ -5,7 +6,7 @@ class MarketplaceListing {
   final int userId;
   final String title;
   final String description;
-  final int price;
+  final double price;
   final String category;
   final String condition;
   final String zipcode;
@@ -14,7 +15,7 @@ class MarketplaceListing {
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  final int? originPrice;
+  final double? originPrice;
   final DateTime? purchasedOn;
   final String? brand;
   final List<String> materials;
@@ -87,7 +88,7 @@ class MarketplaceListing {
       userId: json["userId"] ?? 0,
       title: json["title"] ?? "",
       description: json["description"] ?? "",
-      price: json["price"] ?? 0,
+      price: parseMoney(json["price"]) ?? 0,
       category: json["category"] ?? "",
       condition: json["condition"] ?? "",
       zipcode: json["zipcode"] ?? "",
@@ -95,7 +96,7 @@ class MarketplaceListing {
       status: json["status"] ?? "",
       createdAt: DateTime.tryParse(json["createdAt"] ?? "") ?? DateTime.now(),
       updatedAt: DateTime.tryParse(json["updatedAt"] ?? "") ?? DateTime.now(),
-      originPrice: json["originPrice"] as int?,
+      originPrice: parseMoney(json["originPrice"]),
       purchasedOn: json["purchasedOn"] != null
           ? DateTime.tryParse(json["purchasedOn"])
           : null,
@@ -107,7 +108,7 @@ class MarketplaceListing {
       distanceKm: json["distanceKm"] != null
           ? (json["distanceKm"] as num).toDouble()
           : null,
-      currencySymbol: json["currency"]?["symbol"] ?? '\$',
+      currencySymbol: json["currency"]?["symbol"] ?? AppCurrency.symbol,
       currencyCode: json["currency"]?["code"] ?? 'INR',
       user: MarketplaceUser.fromJson(json["user"] ?? {}),
       images: (json["images"] as List<dynamic>? ?? [])

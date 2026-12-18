@@ -19,14 +19,15 @@ class BabyAnalyticsLog {
 
   BabyAnalyticsLog.fromJson(Map<String, dynamic> json) {
     babyId = json['babyId'];
-    dateRange =
-        json['dateRange'] != null
-            ? new DateRange.fromJson(json['dateRange'])
-            : null;
-    feeding =
-        json['feeding'.reactive] != null ? new Feeding.fromJson(json['feeding']) : null;
-    diaper =
-        json['diaper'] != null ? new Diaper.fromJson(json['diaper']) : null;
+    dateRange = json['dateRange'] != null
+        ? new DateRange.fromJson(json['dateRange'])
+        : null;
+    feeding = json['feeding'.reactive] != null
+        ? new Feeding.fromJson(json['feeding'])
+        : null;
+    diaper = json['diaper'] != null
+        ? new Diaper.fromJson(json['diaper'])
+        : null;
     sleep = json['sleep'] != null ? new Sleep.fromJson(json['sleep']) : null;
     generatedAt = json['generatedAt'];
   }
@@ -101,14 +102,12 @@ class Feeding {
     );
     totalAmountMl = double.parse((json['totalAmountMl'] ?? 0).toString());
     averageAmountMl = double.parse((json['averageAmountMl'] ?? 0).toString());
-    feedMethodCount =
-        json['feedMethodCount'] != null
-            ? new FeedMethodCount.fromJson(json['feedMethodCount'])
-            : null;
-    positionBreakdown =
-        json['positionBreakdown'] != null
-            ? new PositionBreakdown.fromJson(json['positionBreakdown'])
-            : null;
+    feedMethodCount = json['feedMethodCount'] != null
+        ? new FeedMethodCount.fromJson(json['feedMethodCount'])
+        : null;
+    positionBreakdown = json['positionBreakdown'] != null
+        ? new PositionBreakdown.fromJson(json['positionBreakdown'])
+        : null;
     if (json['feedingPatterns'] != null) {
       feedingPatterns = <FeedingPatterns>[];
       json['feedingPatterns'].forEach((v) {
@@ -131,8 +130,9 @@ class Feeding {
       data['positionBreakdown'] = this.positionBreakdown!.toJson();
     }
     if (this.feedingPatterns != null) {
-      data['feedingPatterns'] =
-          this.feedingPatterns!.map((v) => v.toJson()).toList();
+      data['feedingPatterns'] = this.feedingPatterns!
+          .map((v) => v.toJson())
+          .toList();
     }
     return data;
   }
@@ -235,10 +235,9 @@ class Diaper {
     averageChangesPerDay = double.parse(
       (json['averageChangesPerDay'] ?? 0).toString(),
     );
-    diaperTypeBreakdown =
-        json['diaperTypeBreakdown'] != null
-            ? new DiaperTypeBreakdown.fromJson(json['diaperTypeBreakdown'])
-            : null;
+    diaperTypeBreakdown = json['diaperTypeBreakdown'] != null
+        ? new DiaperTypeBreakdown.fromJson(json['diaperTypeBreakdown'])
+        : null;
     if (json['dailyPatterns'] != null) {
       dailyPatterns = <DailyPatterns>[];
       json['dailyPatterns'].forEach((v) {
@@ -261,12 +260,14 @@ class Diaper {
       data['diaperTypeBreakdown'] = this.diaperTypeBreakdown!.toJson();
     }
     if (this.dailyPatterns != null) {
-      data['dailyPatterns'] =
-          this.dailyPatterns!.map((v) => v.toJson()).toList();
+      data['dailyPatterns'] = this.dailyPatterns!
+          .map((v) => v.toJson())
+          .toList();
     }
     if (this.hourlyDistribution != null) {
-      data['hourlyDistribution'] =
-          this.hourlyDistribution!.map((v) => v.toJson()).toList();
+      data['hourlyDistribution'] = this.hourlyDistribution!
+          .map((v) => v.toJson())
+          .toList();
     }
     return data;
   }
@@ -385,10 +386,9 @@ class Sleep {
     shortestSleepSessionMinutes = double.parse(
       (json['shortestSleepSessionMinutes'] ?? 0).toString(),
     );
-    locationBreakdown =
-        json['locationBreakdown'] != null
-            ? new LocationBreakdown.fromJson(json['locationBreakdown'])
-            : null;
+    locationBreakdown = json['locationBreakdown'] != null
+        ? new LocationBreakdown.fromJson(json['locationBreakdown'])
+        : null;
     if (json['sleepQualityTrends'] != null) {
       sleepQualityTrends = <SleepQualityTrends>[];
       json['sleepQualityTrends'].forEach((v) {
@@ -415,12 +415,14 @@ class Sleep {
       data['locationBreakdown'] = this.locationBreakdown!.toJson();
     }
     if (this.sleepQualityTrends != null) {
-      data['sleepQualityTrends'] =
-          this.sleepQualityTrends!.map((v) => v.toJson()).toList();
+      data['sleepQualityTrends'] = this.sleepQualityTrends!
+          .map((v) => v.toJson())
+          .toList();
     }
     if (this.dailyPatterns != null) {
-      data['dailyPatterns'] =
-          this.dailyPatterns!.map((v) => v.toJson()).toList();
+      data['dailyPatterns'] = this.dailyPatterns!
+          .map((v) => v.toJson())
+          .toList();
     }
     return data;
   }

@@ -1,3 +1,4 @@
+import 'package:mommilk_user/Utils/Money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -7,7 +8,8 @@ import 'package:mommilk_user/Screens/MarketScreen/ListingTypeSheet.dart';
 import 'package:mommilk_user/Screens/MarketScreen/MyListingScreen.dart';
 import 'package:mommilk_user/Screens/MarketScreen/ProductDetailScreen.dart';
 import 'package:mommilk_user/Screens/AuthenticationScreen/Controller/AuthController.dart';
-import 'package:mommilk_user/Screens/HomeScreen/HomeScreen.dart' show getTimeOfDay;
+import 'package:mommilk_user/Screens/HomeScreen/HomeScreen.dart'
+    show getTimeOfDay;
 import 'package:mommilk_user/Screens/MarketScreen/Service/market_controller.dart';
 import 'package:mommilk_user/Screens/SearchDonarScreen/SearchDonarScreen.dart';
 
@@ -44,7 +46,12 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
   static const Color _redLight = Color(0xFFFFF0EF);
 
   final List<_CatTile> _categories = const [
-    _CatTile('All', Icons.grid_view_rounded, Color.fromARGB(255, 184, 211, 237), Colors.white),
+    _CatTile(
+      'All',
+      Icons.grid_view_rounded,
+      Color.fromARGB(255, 184, 211, 237),
+      Colors.white,
+    ),
     _CatTile(
       'Milk',
       Icons.water_drop_outlined,
@@ -650,7 +657,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                 // tiles, featured products) stays identical for both roles.
                 user.userType == 'DONOR'
                     ? _addProductCard()
-                    :   _findDonorHeroBanner(),
+                    : _findDonorHeroBanner(),
                 const SizedBox(height: 20),
                 _featuredHeader(),
                 const SizedBox(height: 10),
@@ -678,10 +685,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
             color: const Color(0xFFFFD9D5),
             borderRadius: BorderRadius.circular(14),
           ),
-          child: Image.asset(
-            'assets/AppIcon.png',
-            fit: BoxFit.contain,
-          ),
+          child: Image.asset('assets/AppIcon.png', fit: BoxFit.contain),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -789,17 +793,14 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: _red.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(10.r),
                     ),
                     child: Text(
                       data['tag']!.tr,
-                      style:  TextStyle(
+                      style: TextStyle(
                         color: _red,
                         fontSize: 8.sp,
                         fontWeight: FontWeight.w600,
@@ -810,7 +811,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                   const SizedBox(height: 6),
                   Text(
                     data['title']!.tr,
-                    style:  TextStyle(
+                    style: TextStyle(
                       color: Colors.black,
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w600,
@@ -818,7 +819,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                       letterSpacing: -0.3,
                     ),
                   ),
-                   SizedBox(height: 5.h),
+                  SizedBox(height: 5.h),
                   Text(
                     data['subtitle']!.tr,
                     style: TextStyle(
@@ -827,11 +828,11 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                       height: 1.2.h,
                     ),
                   ),
-              SizedBox(height: 6.h),
+                  SizedBox(height: 6.h),
                   GestureDetector(
                     onTap: () => _goToMarketTab(),
                     child: Container(
-                      padding:  EdgeInsets.symmetric(
+                      padding: EdgeInsets.symmetric(
                         horizontal: 14.w,
                         vertical: 5.h,
                       ),
@@ -844,7 +845,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                         children: [
                           Text(
                             'Shop Now'.tr,
-                            style:  TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
                               fontSize: 10.5,
                               fontWeight: FontWeight.w700,
@@ -948,184 +949,165 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
   }
 
   // ── SEARCH BAR ─────────────────────────────────────────────────────────
- Widget _searchBar() => Padding(
-  padding: EdgeInsets.symmetric(horizontal: 16.w),
-  child: Row(
-    children: [
-      Expanded(
-        child: Container(
-          height: 35.h,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20.r),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: TextField(
-            controller: searchController,
-            textInputAction: TextInputAction.search,
-            onSubmitted: (value) =>
-                _goToMarketTab(search: value.trim()),
-            textAlignVertical: TextAlignVertical.center,
-            style: const TextStyle(
-              fontSize: 14,
+  Widget _searchBar() => Padding(
+    padding: EdgeInsets.symmetric(horizontal: 16.w),
+    child: Row(
+      children: [
+        Expanded(
+          child: Container(
+            height: 35.h,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20.r),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
-            decoration: InputDecoration(
-              border: InputBorder.none,
+            child: TextField(
+              controller: searchController,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (value) => _goToMarketTab(search: value.trim()),
+              textAlignVertical: TextAlignVertical.center,
+              style: const TextStyle(fontSize: 14),
+              decoration: InputDecoration(
+                border: InputBorder.none,
 
-              hintText: 'Search for baby products...'.tr,
+                hintText: 'Search for baby products...'.tr,
 
-              hintStyle: TextStyle(
-                fontSize: 14,
-                color: Colors.grey.shade400,
+                hintStyle: TextStyle(fontSize: 14, color: Colors.grey.shade400),
+
+                prefixIcon: Icon(
+                  Icons.search,
+                  color: Colors.grey.shade400,
+                  size: 20,
+                ),
+                isDense: true,
+
+                contentPadding: EdgeInsets.symmetric(vertical: 5.h),
               ),
-
-              prefixIcon: Icon(
-                Icons.search,
-                color: Colors.grey.shade400,
-                size: 20,
-              ),
-              isDense: true,
-          
-            contentPadding: EdgeInsets.symmetric(vertical: 5.h),
-          
             ),
           ),
         ),
-      ),
 
-      SizedBox(width: 10.w),
+        SizedBox(width: 10.w),
 
-      GestureDetector(
-        onTap: _showFilter,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: 35.w,
-              height: 35.h,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFD9D5),
-                borderRadius: BorderRadius.circular(10.r),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+        GestureDetector(
+          onTap: _showFilter,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: 35.w,
+                height: 35.h,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFD9D5),
+                  borderRadius: BorderRadius.circular(10.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.tune,
+                  size: 20,
+                  color: Color(0xFFFC7A71),
+                ),
               ),
-              child: const Icon(
-                Icons.tune,
-                size: 20,
-                color: Color(0xFFFC7A71),
-              ),
-            ),
-            if (_activeFilterCount > 0)
-              Positioned(
-                top: -4,
-                right: -4,
-                child: Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: const BoxDecoration(
-                    color: _red,
-                    shape: BoxShape.circle,
-                  ),
-                  constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-                  child: Text(
-                    '$_activeFilterCount',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w700,
+              if (_activeFilterCount > 0)
+                Positioned(
+                  top: -4,
+                  right: -4,
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: const BoxDecoration(
+                      color: _red,
+                      shape: BoxShape.circle,
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 16,
+                      minHeight: 16,
+                    ),
+                    child: Text(
+                      '$_activeFilterCount',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
-        ),
-      ),
-    ],
-  ),
-);
-
-  // ── CATEGORY TILES ────────────────────────────────────────────────────
-Widget _categoryTiles() => SizedBox(
-  height: 65.w,
-  width:65.w,
-  child: ListView.separated(
-    scrollDirection: Axis.horizontal,
-    padding: EdgeInsets.symmetric(horizontal: 14.w,vertical:2.h),
-    itemCount: _categories.length,
-    separatorBuilder: (_, __) => SizedBox(width: 8.w.w),
-    itemBuilder: (_, i) {
-      final cat = _categories[i];
-      final sel = selectedCategory == cat.label;
-
-      return GestureDetector(
-        onTap: cat.label == 'Others'
-            ? _showAllCategories
-            : () => _selectCategory(cat.label),
-        child: Container(
-          width: 64.w,
-          height: 64.w,
-          padding: EdgeInsets.only(
-            top: 8.h,
-            bottom: 6.h,
-          ),
-          decoration: BoxDecoration(
-            color: sel
-                ? const Color(0xFFFFF5F3)
-                : cat.bg,
-            borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(
-              color: sel
-                  ? _red
-                  : Colors.black.withOpacity(0.03),
-              width: sel ? 1.5 : 1,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Icon
-              Icon(
-                cat.icon,
-                color: sel ? _red : cat.fg,
-                size: 23.sp,
-              ),
-
-              SizedBox(height: 4.h),
-
-              // Category name
-              Text(
-                cat.label.tr,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 10.sp,
-                  fontWeight: sel
-                      ? FontWeight.w700
-                      : FontWeight.w500,
-                  color: sel
-                      ? _red
-                      : Colors.black87,
-                ),
-              ),
             ],
           ),
         ),
-      );
-    },
-  ),
-);
+      ],
+    ),
+  );
+
+  // ── CATEGORY TILES ────────────────────────────────────────────────────
+  Widget _categoryTiles() => SizedBox(
+    height: 65.w,
+    width: 65.w,
+    child: ListView.separated(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 2.h),
+      itemCount: _categories.length,
+      separatorBuilder: (_, __) => SizedBox(width: 8.w.w),
+      itemBuilder: (_, i) {
+        final cat = _categories[i];
+        final sel = selectedCategory == cat.label;
+
+        return GestureDetector(
+          onTap: cat.label == 'Others'
+              ? _showAllCategories
+              : () => _selectCategory(cat.label),
+          child: Container(
+            width: 64.w,
+            height: 64.w,
+            padding: EdgeInsets.only(top: 8.h, bottom: 6.h),
+            decoration: BoxDecoration(
+              color: sel ? const Color(0xFFFFF5F3) : cat.bg,
+              borderRadius: BorderRadius.circular(16.r),
+              border: Border.all(
+                color: sel ? _red : Colors.black.withOpacity(0.03),
+                width: sel ? 1.5 : 1,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Icon
+                Icon(cat.icon, color: sel ? _red : cat.fg, size: 23.sp),
+
+                SizedBox(height: 4.h),
+
+                // Category name
+                Text(
+                  cat.label.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 10.sp,
+                    fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
+                    color: sel ? _red : Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
   // ── ADD YOUR PRODUCT ──────────────────────────────────────────────────
   Widget _addProductCard() => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1232,7 +1214,7 @@ Widget _categoryTiles() => SizedBox(
                   vertical: 9,
                 ),
                 decoration: BoxDecoration(
-                  color:Color(0xfffe514c),
+                  color: Color(0xfffe514c),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Row(
@@ -1325,10 +1307,7 @@ Widget _categoryTiles() => SizedBox(
             ),
             const SizedBox(width: 8),
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 9,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
@@ -1361,7 +1340,7 @@ Widget _categoryTiles() => SizedBox(
       children: [
         Text(
           'Featured Products'.tr,
-          style:  TextStyle(
+          style: TextStyle(
             fontSize: 16.sp,
             fontWeight: FontWeight.w500,
             color: Colors.black,
@@ -1430,291 +1409,281 @@ Widget _categoryTiles() => SizedBox(
     );
   }
 
+  Widget _productCard(MarketplaceListing p) {
+    final img = p.images.isNotEmpty ? p.images.first.url : '';
+    final condColor = _condColor(p.condition);
+    final condLabel = _condLabel(p.condition);
+    final double? origPrice = p.originPrice;
+    final int? discPct = p.discountPercent;
+    final fav = _favorited.contains(p.id);
+    final savedBy = p.count.savedBy;
 
-Widget _productCard(MarketplaceListing p) {
-  final img = p.images.isNotEmpty ? p.images.first.url : '';
-  final condColor = _condColor(p.condition);
-  final condLabel = _condLabel(p.condition);
-  final int? origPrice = p.originPrice;
-  final int? discPct = p.discountPercent;
-  final fav = _favorited.contains(p.id);
-  final savedBy = p.count.savedBy;
-
-  return GestureDetector(
-    onTap: () => Get.to(
-      () => ProductDetailsScreen(
-        listingId: p.id,
-        distanceKm: p.distanceKm,
+    return GestureDetector(
+      onTap: () => Get.to(
+        () => ProductDetailsScreen(listingId: p.id, distanceKm: p.distanceKm),
       ),
-    ),
-    child: Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(
-          color: Colors.grey.withOpacity(0.10),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      padding: EdgeInsets.all(10.sp),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-
-          // =========================================================
-          // IMAGE
-          // =========================================================
-          Stack(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(13.r),
-                child: AspectRatio(
-                  aspectRatio: 1.7,
-                  child: img.isNotEmpty
-                      ? Image.network(
-                          img,
-                          fit: BoxFit.cover,
-                          width: double.infinity,
-                          errorBuilder: (_, __, ___) => _placeholder(),
-                        )
-                      : _placeholder(),
-                ),
-              ),
-
-              // -----------------------------------------------------
-              // CONDITION BADGE
-              // -----------------------------------------------------
-              Positioned(
-                top: 7.h,
-                left: 7.w,
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 9.w,
-                    vertical: 4.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: condColor,
-                    borderRadius: BorderRadius.circular(20.r),
-                  ),
-                  child: Text(
-                    condLabel,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 9.5.sp,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          SizedBox(height: 4.h),
-
-          // =========================================================
-          // PRODUCT TITLE
-          // =========================================================
-          Text(
-            p.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w500,
-              color: const Color(0xFF242033),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(10.r),
+          border: Border.all(color: Colors.grey.withOpacity(0.10), width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
             ),
-          ),
-
-          SizedBox(height: 3.h),
-
-          // =========================================================
-          // PRICE + ORIGINAL PRICE + DISCOUNT
-          // =========================================================
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text(
-                '${p.currencySymbol}${p.price}',
-                style: TextStyle(
-                  color: _red,
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-
-              if (origPrice != null) ...[
-                SizedBox(width: 8.w),
-
-                Text(
-                  '${p.currencySymbol}$origPrice',
-                  style: TextStyle(
-                    color: Colors.grey.shade400,
-                    fontSize: 11.sp,
-                    decoration: TextDecoration.lineThrough,
-                    decorationColor: Colors.grey.shade400,
+          ],
+        ),
+        padding: EdgeInsets.all(10.sp),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // =========================================================
+            // IMAGE
+            // =========================================================
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(13.r),
+                  child: AspectRatio(
+                    aspectRatio: 1.7,
+                    child: img.isNotEmpty
+                        ? Image.network(
+                            img,
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                            errorBuilder: (_, __, ___) => _placeholder(),
+                          )
+                        : _placeholder(),
                   ),
                 ),
-              ],
 
-              if (discPct != null) ...[
-                SizedBox(width: 8.w),
-
-                Flexible(
+                // -----------------------------------------------------
+                // CONDITION BADGE
+                // -----------------------------------------------------
+                Positioned(
+                  top: 7.h,
+                  left: 7.w,
                   child: Container(
                     padding: EdgeInsets.symmetric(
-                      horizontal: 7.w,
-                      vertical: 3.h,
+                      horizontal: 9.w,
+                      vertical: 4.h,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFDDF7E8),
-                      borderRadius: BorderRadius.circular(12.r),
+                      color: condColor,
+                      borderRadius: BorderRadius.circular(20.r),
                     ),
                     child: Text(
-                      '$discPct% OFF',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      condLabel,
                       style: TextStyle(
-                        color: const Color(0xFF16A34A),
-                        fontSize: 9.sp,
+                        color: Colors.white,
+                        fontSize: 9.5.sp,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                 ),
               ],
-            ],
-          ),
-
-          SizedBox(height: 2.h),
-
-          // =========================================================
-          // SAVED / RATING STYLE ROW
-          // =========================================================
-          Row(
-            children: [
-              Icon(
-                Icons.star_rounded,
-                size: 14.sp,
-                color: const Color(0xFFFFB800),
-              ),
-
-              SizedBox(width: 3.w),
-
-              Text(
-                savedBy > 0
-                    ? '$savedBy ${'saved'.tr}'
-                    : '—',
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  color: Colors.grey.shade600,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-
-          SizedBox(height: 4.h),
-
-          // =========================================================
-          // CHAT / VIEW BUTTON
-          // =========================================================
-          Container(
-            height: 30.h,
-            decoration: BoxDecoration(
-              color: _redLight,
-              borderRadius: BorderRadius.circular(8.r),
             ),
-            child: Row(
+
+            SizedBox(height: 4.h),
+
+            // =========================================================
+            // PRODUCT TITLE
+            // =========================================================
+            Text(
+              p.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w500,
+                color: const Color(0xFF242033),
+              ),
+            ),
+
+            SizedBox(height: 3.h),
+
+            // =========================================================
+            // PRICE + ORIGINAL PRICE + DISCOUNT
+            // =========================================================
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-
-                // CHAT
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => controller.initiatePurchaseChat(
-                      listingId: p.id,
-                      sellerId: p.userId,
-                      sellerName: p.user.name,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.chat_bubble_outline,
-                          size: 14.sp,
-                          color: _red,
-                        ),
-
-                        SizedBox(width: 5.w),
-
-                        Text(
-                          'Chat'.tr,
-                          style: TextStyle(
-                            fontSize: 10.sp,
-                            color: _red,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
+                Text(
+                  '${p.currencySymbol}${formatMoney(p.price)}',
+                  style: TextStyle(
+                    color: _red,
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
 
-                // DIVIDER
-                Container(
-                  width: 1,
-                  height: 24.h,
-                  color: _red.withOpacity(0.10),
-                ),
+                if (origPrice != null) ...[
+                  SizedBox(width: 8.w),
 
-                // VIEW
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => Get.to(
-                      () => ProductDetailsScreen(
-                        listingId: p.id,
-                        distanceKm: p.distanceKm,
+                  Text(
+                    '${p.currencySymbol}${formatMoney(origPrice)}',
+                    style: TextStyle(
+                      color: Colors.grey.shade400,
+                      fontSize: 11.sp,
+                      decoration: TextDecoration.lineThrough,
+                      decorationColor: Colors.grey.shade400,
+                    ),
+                  ),
+                ],
+
+                if (discPct != null) ...[
+                  SizedBox(width: 8.w),
+
+                  Flexible(
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 7.w,
+                        vertical: 3.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFDDF7E8),
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      child: Text(
+                        '$discPct% OFF',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: const Color(0xFF16A34A),
+                          fontSize: 9.sp,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.remove_red_eye_outlined,
-                          size: 14.sp,
-                          color: _red,
-                        ),
+                  ),
+                ],
+              ],
+            ),
 
-                        SizedBox(width: 5.w),
+            SizedBox(height: 2.h),
 
-                        Text(
-                          'View'.tr,
-                          style: TextStyle(
-                            fontSize: 10.sp,
-                            color: _red,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
+            // =========================================================
+            // SAVED / RATING STYLE ROW
+            // =========================================================
+            Row(
+              children: [
+                Icon(
+                  Icons.star_rounded,
+                  size: 14.sp,
+                  color: const Color(0xFFFFB800),
+                ),
+
+                SizedBox(width: 3.w),
+
+                Text(
+                  savedBy > 0 ? '$savedBy ${'saved'.tr}' : '—',
+                  style: TextStyle(
+                    fontSize: 11.sp,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
             ),
-          ),
-        ],
+
+            SizedBox(height: 4.h),
+
+            // =========================================================
+            // CHAT / VIEW BUTTON
+            // =========================================================
+            Container(
+              height: 30.h,
+              decoration: BoxDecoration(
+                color: _redLight,
+                borderRadius: BorderRadius.circular(8.r),
+              ),
+              child: Row(
+                children: [
+                  // CHAT
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => controller.initiatePurchaseChat(
+                        listingId: p.id,
+                        sellerId: p.userId,
+                        sellerName: p.user.name,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.chat_bubble_outline,
+                            size: 14.sp,
+                            color: _red,
+                          ),
+
+                          SizedBox(width: 5.w),
+
+                          Text(
+                            'Chat'.tr,
+                            style: TextStyle(
+                              fontSize: 10.sp,
+                              color: _red,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // DIVIDER
+                  Container(
+                    width: 1,
+                    height: 24.h,
+                    color: _red.withOpacity(0.10),
+                  ),
+
+                  // VIEW
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => Get.to(
+                        () => ProductDetailsScreen(
+                          listingId: p.id,
+                          distanceKm: p.distanceKm,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.remove_red_eye_outlined,
+                            size: 14.sp,
+                            color: _red,
+                          ),
+
+                          SizedBox(width: 5.w),
+
+                          Text(
+                            'View'.tr,
+                            style: TextStyle(
+                              fontSize: 10.sp,
+                              color: _red,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
-}
+
 class _CatTile {
   final String label;
   final IconData icon;

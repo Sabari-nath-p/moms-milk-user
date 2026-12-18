@@ -1,22 +1,15 @@
+import 'package:mommilk_user/Utils/Money.dart';
+
 class MyListingModel {
   final List<MyListing> data;
   final Pagination pagination;
 
-  MyListingModel({
-    required this.data,
-    required this.pagination,
-  });
+  MyListingModel({required this.data, required this.pagination});
 
-  factory MyListingModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory MyListingModel.fromJson(Map<String, dynamic> json) {
     return MyListingModel(
-      data: (json['data'] as List)
-          .map((e) => MyListing.fromJson(e))
-          .toList(),
-      pagination: Pagination.fromJson(
-        json['pagination'],
-      ),
+      data: (json['data'] as List).map((e) => MyListing.fromJson(e)).toList(),
+      pagination: Pagination.fromJson(json['pagination']),
     );
   }
 }
@@ -26,7 +19,7 @@ class MyListing {
   final int userId;
   final String title;
   final String description;
-  final int price;
+  final double price;
   final String category;
   final String condition;
   final String zipcode;
@@ -56,45 +49,27 @@ class MyListing {
     required this.savedCount,
   });
 
-  factory MyListing.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory MyListing.fromJson(Map<String, dynamic> json) {
     return MyListing(
       id: json['id'] ?? 0,
       userId: json['userId'] ?? 0,
       title: json['title'] ?? '',
-      description:
-          json['description'] ?? '',
-      price: json['price'] ?? 0,
-      category:
-          json['category'] ?? '',
-      condition:
-          json['condition'] ?? '',
-      zipcode:
-          json['zipcode'] ?? '',
-      placeName:
-          json['placeName'] ?? '',
+      description: json['description'] ?? '',
+      price: parseMoney(json['price']) ?? 0,
+      category: json['category'] ?? '',
+      condition: json['condition'] ?? '',
+      zipcode: json['zipcode'] ?? '',
+      placeName: json['placeName'] ?? '',
       status: json['status'] ?? '',
-      createdAt:
-          json['createdAt'] ?? '',
-      updatedAt:
-          json['updatedAt'] ?? '',
-      user: User.fromJson(
-        json['user'] ?? {},
-      ),
+      createdAt: json['createdAt'] ?? '',
+      updatedAt: json['updatedAt'] ?? '',
+      user: User.fromJson(json['user'] ?? {}),
       images:
           (json['images'] as List?)
-              ?.map(
-                (e) =>
-                    ListingImage.fromJson(
-                  e,
-                ),
-              )
+              ?.map((e) => ListingImage.fromJson(e))
               .toList() ??
           [],
-      savedCount:
-          json['_count']?['savedBy'] ??
-              0,
+      savedCount: json['_count']?['savedBy'] ?? 0,
     );
   }
 }
@@ -104,20 +79,13 @@ class User {
   final String name;
   final String zipcode;
 
-  User({
-    required this.id,
-    required this.name,
-    required this.zipcode,
-  });
+  User({required this.id, required this.name, required this.zipcode});
 
-  factory User.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory User.fromJson(Map<String, dynamic> json) {
     return User(
       id: json['id'] ?? 0,
       name: json['name'] ?? '',
-      zipcode:
-          json['zipcode'] ?? '',
+      zipcode: json['zipcode'] ?? '',
     );
   }
 }
@@ -137,18 +105,13 @@ class ListingImage {
     required this.sortOrder,
   });
 
-  factory ListingImage.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory ListingImage.fromJson(Map<String, dynamic> json) {
     return ListingImage(
       id: json['id'] ?? 0,
-      listingId:
-          json['listingId'] ?? 0,
+      listingId: json['listingId'] ?? 0,
       url: json['url'] ?? '',
-      isPrimary:
-          json['isPrimary'] ?? false,
-      sortOrder:
-          json['sortOrder'] ?? 0,
+      isPrimary: json['isPrimary'] ?? false,
+      sortOrder: json['sortOrder'] ?? 0,
     );
   }
 }
@@ -166,18 +129,12 @@ class Pagination {
     required this.itemsPerPage,
   });
 
-  factory Pagination.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory Pagination.fromJson(Map<String, dynamic> json) {
     return Pagination(
-      currentPage:
-          json['currentPage'] ?? 1,
-      totalPages:
-          json['totalPages'] ?? 1,
-      totalItems:
-          json['totalItems'] ?? 0,
-      itemsPerPage:
-          json['itemsPerPage'] ?? 20,
+      currentPage: json['currentPage'] ?? 1,
+      totalPages: json['totalPages'] ?? 1,
+      totalItems: json['totalItems'] ?? 0,
+      itemsPerPage: json['itemsPerPage'] ?? 20,
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:mommilk_user/Utils/Money.dart';
 import 'package:date_picker_timeline/extra/color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,6 +7,7 @@ import 'package:mommilk_user/Models/SellerProfileModel.dart';
 import 'package:mommilk_user/Screens/ChatListScreen/Controller/ChatController.dart';
 import 'package:mommilk_user/Screens/MarketScreen/ProductDetailScreen.dart';
 import 'package:mommilk_user/Screens/MarketScreen/Service/seller_profile_controller.dart';
+import 'package:mommilk_user/Utils/ShareLinks.dart';
 import 'package:mommilk_user/theme/app_theme.dart';
 
 /// Public seller/donor profile — reached by tapping a seller's name on a
@@ -159,6 +161,21 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
             fontSize: 17.sp,
           ),
         ),
+        actions: [
+          GetBuilder<SellerProfileController>(
+            tag: 'seller_${widget.userId}',
+            builder: (ctrl) => IconButton(
+              tooltip: 'Share'.tr,
+              icon: const Icon(Icons.ios_share),
+              onPressed: ctrl.profile == null
+                  ? null
+                  : () => ShareLinks.shareSeller(
+                      userId: widget.userId,
+                      name: ctrl.profile!.name,
+                    ),
+            ),
+          ),
+        ],
       ),
       body: GetBuilder<SellerProfileController>(
         tag: 'seller_${widget.userId}',
@@ -206,9 +223,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                       milkCount: milkListings.length,
                       otherCount: otherListings.length,
                     ),
-                    _listingsGrid(
-                      _showMilkTab ? milkListings : otherListings,
-                    ),
+                    _listingsGrid(_showMilkTab ? milkListings : otherListings),
                   ] else if (milkListings.isNotEmpty) ...[
                     // Only milk listings — show them directly, no toggle.
                     _sectionHeader(
@@ -605,7 +620,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
       padding: EdgeInsets.all(1.w),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-       color: AppTheme.primaryColor,
+        color: AppTheme.primaryColor,
       ),
       child: (photo != null && photo.isNotEmpty)
           ? CircleAvatar(
@@ -631,11 +646,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
 
   Widget _avatarInitial(SellerProfileModel profile) => Text(
     profile.name.isNotEmpty ? profile.name[0].toUpperCase() : 'U',
-    style: TextStyle(
-      fontWeight: FontWeight.w800,
-      fontSize: 24.sp,
-      color: _red,
-    ),
+    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 24.sp, color: _red),
   );
 
   // ---------------------------------------------------------------------
@@ -774,7 +785,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                         )
                       else
                         Text(
-                          '\$${item.price}',
+                          '${item.currencySymbol}${formatMoney(item.price)}',
                           style: TextStyle(
                             color: _red,
                             fontSize: 14.sp,
@@ -826,7 +837,11 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
   Widget _placeholder() => Container(
     color: Colors.grey.shade100,
     child: Center(
-      child: Icon(Icons.image_outlined, color: Colors.grey.shade400, size: 30.sp),
+      child: Icon(
+        Icons.image_outlined,
+        color: Colors.grey.shade400,
+        size: 30.sp,
+      ),
     ),
   );
 }

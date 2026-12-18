@@ -1,3 +1,4 @@
+import 'package:mommilk_user/Utils/Money.dart';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
@@ -81,15 +82,15 @@ class AddMarketplaceController extends GetxController {
   // ── Derived helpers ───────────────────────────────────────────────────────
 
   int? get discountPercent {
-    final op = int.tryParse(originalPriceController.text.trim());
-    final p = int.tryParse(priceController.text.trim());
+    final op = parseMoney(originalPriceController.text);
+    final p = parseMoney(priceController.text);
     if (op == null || p == null || op <= p) return null;
     return (((op - p) / op) * 100).round();
   }
 
-  int? get savings {
-    final op = int.tryParse(originalPriceController.text.trim());
-    final p = int.tryParse(priceController.text.trim());
+  double? get savings {
+    final op = parseMoney(originalPriceController.text);
+    final p = parseMoney(priceController.text);
     if (op == null || p == null || op <= p) return null;
     return op - p;
   }
@@ -158,129 +159,116 @@ class AddMarketplaceController extends GetxController {
   // Called after the user picks photos. Appends new URLs to imageUrls list.
   // createListing() reuses these — never re-uploads.
   Future<void> uploadImages(List<File> images) async {
-  if (images.isEmpty) return;
+    if (images.isEmpty) return;
 
-  try {
-    isUploadingImage = true;
-    update();
+    try {
+      isUploadingImage = true;
+      update();
 
-    final token = await ApiService.getAuthToken();
+      final token = await ApiService.getAuthToken();
 
-    final request = http.MultipartRequest(
-      'POST',
-      Uri.parse('${ApiService.baseUrl}/uploads/images'),
-    );
-
-    request.headers.addAll({
-      'Authorization': 'Bearer $token',
-      'Accept': 'application/json',
-    });
-
-    // DEBUG LOGS
-    log('========== IMAGE UPLOAD REQUEST ==========');
-    log('URL: ${request.url}');
-    log('METHOD: ${request.method}');
-    log('TOKEN: $token');
-    log('HEADERS: ${request.headers}');
-
-    for (final image in images) {
-      final mimeType = lookupMimeType(image.path);
-      final sizeBytes = await image.length();
-
-      log('IMAGE PATH: ${image.path}');
-      log('IMAGE SIZE: $sizeBytes bytes');
-      log('MIME TYPE: $mimeType');
-
-      if (mimeType == null || !mimeType.startsWith('image/')) {
-        Fluttertoast.showToast(msg: 'Invalid image skipped');
-        continue;
-      }
-
-      if (sizeBytes > _kMaxImageSizeBytes) {
-        Fluttertoast.showToast(
-          msg:
-              'Image too large (${(sizeBytes / (1024 * 1024)).toStringAsFixed(1)}MB) — max size is ${_kMaxImageSizeBytes ~/ (1024 * 1024)}MB. Skipped.',
-        );
-        continue;
-      }
-
-      final parts = mimeType.split('/');
-
-      request.files.add(
-        await http.MultipartFile.fromPath(
-          'files',
-          image.path,
-          contentType: http.MediaType(parts[0], parts[1]),
-        ),
+      final request = http.MultipartRequest(
+        'POST',
+        Uri.parse('${ApiService.baseUrl}/uploads/images'),
       );
-    }
 
-    log('TOTAL FILES: ${request.files.length}');
-    log('=========================================');
+      request.headers.addAll({
+        'Authorization': 'Bearer $token',
+        'Accept': 'application/json',
+      });
 
-    if (request.files.isEmpty) {
-      // Every picked image was rejected above (bad type / too large) —
-      // nothing left to send.
-      return;
-    }
+      // DEBUG LOGS
+      log('========== IMAGE UPLOAD REQUEST ==========');
+      log('URL: ${request.url}');
+      log('METHOD: ${request.method}');
+      log('TOKEN: $token');
+      log('HEADERS: ${request.headers}');
 
-    final streamedResponse = await request.send();
+      for (final image in images) {
+        final mimeType = lookupMimeType(image.path);
+        final sizeBytes = await image.length();
 
-    log('========== RAW RESPONSE ==========');
-    log('STATUS CODE: ${streamedResponse.statusCode}');
-    log('HEADERS: ${streamedResponse.headers}');
-    log('=================================');
+        log('IMAGE PATH: ${image.path}');
+        log('IMAGE SIZE: $sizeBytes bytes');
+        log('MIME TYPE: $mimeType');
 
-    final response = await http.Response.fromStream(streamedResponse);
+        if (mimeType == null || !mimeType.startsWith('image/')) {
+          Fluttertoast.showToast(msg: 'Invalid image skipped');
+          continue;
+        }
 
-    log('========== RESPONSE BODY ==========');
-    log(response.body);
-    log('===================================');
+        if (sizeBytes > _kMaxImageSizeBytes) {
+          Fluttertoast.showToast(
+            msg:
+                'Image too large (${(sizeBytes / (1024 * 1024)).toStringAsFixed(1)}MB) — max size is ${_kMaxImageSizeBytes ~/ (1024 * 1024)}MB. Skipped.',
+          );
+          continue;
+        }
 
-    if (response.statusCode == 200 ||
-        response.statusCode == 201) {
-      final data = jsonDecode(response.body);
+        final parts = mimeType.split('/');
 
-      if (data is List) {
-        final newUrls =
-            data.map<String>((e) => e['url'].toString()).toList();
+        request.files.add(
+          await http.MultipartFile.fromPath(
+            'files',
+            image.path,
+            contentType: http.MediaType(parts[0], parts[1]),
+          ),
+        );
+      }
 
-        imageUrls = [
-          ...imageUrls,
-          ...newUrls,
-        ].take(8).toList();
+      log('TOTAL FILES: ${request.files.length}');
+      log('=========================================');
 
+      if (request.files.isEmpty) {
+        // Every picked image was rejected above (bad type / too large) —
+        // nothing left to send.
+        return;
+      }
+
+      final streamedResponse = await request.send();
+
+      log('========== RAW RESPONSE ==========');
+      log('STATUS CODE: ${streamedResponse.statusCode}');
+      log('HEADERS: ${streamedResponse.headers}');
+      log('=================================');
+
+      final response = await http.Response.fromStream(streamedResponse);
+
+      log('========== RESPONSE BODY ==========');
+      log(response.body);
+      log('===================================');
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = jsonDecode(response.body);
+
+        if (data is List) {
+          final newUrls = data.map<String>((e) => e['url'].toString()).toList();
+
+          imageUrls = [...imageUrls, ...newUrls].take(8).toList();
+
+          Fluttertoast.showToast(msg: 'Images uploaded successfully');
+        } else {
+          Fluttertoast.showToast(msg: 'Invalid upload response');
+        }
+      } else if (response.statusCode == 413) {
         Fluttertoast.showToast(
-          msg: 'Images uploaded successfully',
+          msg: 'Image too large . Please choose a smaller photo.',
         );
       } else {
-        Fluttertoast.showToast(
-          msg: 'Invalid upload response',
-        );
+        Fluttertoast.showToast(msg: 'Upload failed (${response.statusCode})');
       }
-    } else if (response.statusCode == 413) {
-      Fluttertoast.showToast(
-        msg: 'Image too large . Please choose a smaller photo.',
-      );
-    } else {
-      Fluttertoast.showToast(
-        msg: 'Upload failed (${response.statusCode})',
-      );
-    }
-  } catch (e, stackTrace) {
-    log('========== UPLOAD ERROR ==========');
-    log('ERROR: $e');
-    log('STACKTRACE: $stackTrace');
-    log('==================================');
+    } catch (e, stackTrace) {
+      log('========== UPLOAD ERROR ==========');
+      log('ERROR: $e');
+      log('STACKTRACE: $stackTrace');
+      log('==================================');
 
-    Fluttertoast.showToast(
-      msg: 'Upload error: $e',
-    );
-  } finally {
-    isUploadingImage = false;
-    update();
+      Fluttertoast.showToast(msg: 'Upload error: $e');
+    } finally {
+      isUploadingImage = false;
+      update();
+    }
   }
-}
 
   // ── Create listing ────────────────────────────────────────────────────────
   // Uses imageUrls already populated in step 0. Does NOT re-upload.
@@ -319,12 +307,13 @@ class AddMarketplaceController extends GetxController {
           )
           .toList();
 
-      final priceInt = int.tryParse(priceController.text.trim()) ?? 0;
-      final originPriceInt = int.tryParse(originalPriceController.text.trim());
+      final priceInt = moneyPayload(parseMoney(priceController.text) ?? 0);
+      final parsedOrigin = parseMoney(originalPriceController.text);
+      final originPriceInt = parsedOrigin == null
+          ? null
+          : moneyPayload(parsedOrigin);
       final quantityInt = int.tryParse(quantityController.text.trim());
-      final donorBabyAgeInt = int.tryParse(
-        donorBabyAgeController.text.trim(),
-      );
+      final donorBabyAgeInt = int.tryParse(donorBabyAgeController.text.trim());
 
       // Milk listings send ONLY the fields the milk payload needs — no
       // placeName / originPrice / purchasedOn / brand / materials / colors /

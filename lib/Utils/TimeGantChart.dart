@@ -104,14 +104,14 @@ class GanttChartStyle {
   final bool showCurrentTimeIndicator;
 
   GanttChartStyle({
-    this.backgroundColor =const Color(0xFF1E293B),
-    this.chartBackgroundColor =const Color(0xFF1E293B),
-    this.gridColor =const Color(0xFF334155),
-    this.headerBackgroundColor =const Color(0xFF1E293B),
-    this.headerTextColor =const Color(0xFF94A3B8),
-    this.timeAxisBackgroundColor =const Color(0xFF1E293B),
-    this.timeAxisTextColor =const Color(0xFF94A3B8),
-    this.dateTextColor =const Color(0xFF94A3B8),
+    this.backgroundColor = const Color(0xFF1E293B),
+    this.chartBackgroundColor = const Color(0xFF1E293B),
+    this.gridColor = const Color(0xFF334155),
+    this.headerBackgroundColor = const Color(0xFF1E293B),
+    this.headerTextColor = const Color(0xFF94A3B8),
+    this.timeAxisBackgroundColor = const Color(0xFF1E293B),
+    this.timeAxisTextColor = const Color(0xFF94A3B8),
+    this.dateTextColor = const Color(0xFF94A3B8),
     this.currentTimeIndicatorColor = Colors.red,
     this.headerTextStyle,
     this.timeAxisTextStyle,
@@ -121,7 +121,7 @@ class GanttChartStyle {
     this.headerHeight = 70.0,
     this.timeAxisWidth = 60.0,
     this.columnWidth = 80.0,
-    this.activityPadding =const EdgeInsets.symmetric(
+    this.activityPadding = const EdgeInsets.symmetric(
       horizontal: 2.0,
       vertical: 4.0,
     ),
@@ -192,26 +192,22 @@ class GanttChartStyle {
     final isDark = theme.brightness == Brightness.dark;
 
     return GanttChartStyle(
-      backgroundColor:
-          isDark ? Color(0xFF1E293B) : theme.scaffoldBackgroundColor,
+      backgroundColor: isDark
+          ? Color(0xFF1E293B)
+          : theme.scaffoldBackgroundColor,
       chartBackgroundColor: isDark ? Color(0xFF1E293B) : theme.cardColor,
       gridColor: isDark ? Color(0xFF334155) : theme.dividerColor,
-      headerBackgroundColor:
-          isDark ? Color(0xFF1E293B) : theme.primaryColor,
-      headerTextColor:
-          isDark
-              ? Color(0xFF94A3B8)
-              : theme.primaryTextTheme.titleLarge?.color ?? Colors.white,
-      timeAxisBackgroundColor:
-          isDark ? Color(0xFF1E293B) : theme.cardColor,
-      timeAxisTextColor:
-          isDark
-              ? Color(0xFF94A3B8)
-              : theme.textTheme.bodyMedium?.color ?? Colors.black87,
-      dateTextColor:
-          isDark
-              ? Color(0xFF94A3B8)
-              : theme.textTheme.bodyMedium?.color ?? Colors.black87,
+      headerBackgroundColor: isDark ? Color(0xFF1E293B) : theme.primaryColor,
+      headerTextColor: isDark
+          ? Color(0xFF94A3B8)
+          : theme.primaryTextTheme.titleLarge?.color ?? Colors.white,
+      timeAxisBackgroundColor: isDark ? Color(0xFF1E293B) : theme.cardColor,
+      timeAxisTextColor: isDark
+          ? Color(0xFF94A3B8)
+          : theme.textTheme.bodyMedium?.color ?? Colors.black87,
+      dateTextColor: isDark
+          ? Color(0xFF94A3B8)
+          : theme.textTheme.bodyMedium?.color ?? Colors.black87,
     );
   }
 }
@@ -245,7 +241,7 @@ class TimeGanttChart extends StatefulWidget {
     required this.endDate,
     this.style,
     this.controller,
-    this.yAxisTimeIncrement =const Duration(hours: 2),
+    this.yAxisTimeIncrement = const Duration(hours: 2),
     this.onDateRangeChanged,
     this.onReachStart,
     this.onReachEnd,
@@ -475,8 +471,8 @@ class _TimeGanttChartState extends State<TimeGanttChart> {
   }
 
   String _getWeekdayName(int weekday) {
-   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    return  days[weekday - 1];
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return days[weekday - 1];
   }
 
   @override
@@ -564,46 +560,44 @@ class _TimeGanttChartState extends State<TimeGanttChart> {
             child: SingleChildScrollView(
               controller: _headerScrollController,
               scrollDirection: Axis.horizontal,
-              physics:
-                  widget.enableScroll
-                      ? ClampingScrollPhysics()
-                      : NeverScrollableScrollPhysics(),
+              physics: widget.enableScroll
+                  ? ClampingScrollPhysics()
+                  : NeverScrollableScrollPhysics(),
               child: SizedBox(
                 width: totalWidth,
                 child: Row(
-                  children:
-                      dates.map((date) {
-                        return Container(
-                          width: _style.columnWidth * _zoomLevel,
-                          decoration: BoxDecoration(
-                            color: _style.headerBackgroundColor,
-                            border: Border(
-                              right: BorderSide(
-                                color: _style.gridColor,
-                                width: _style.gridLineWidth,
-                              ),
+                  children: dates.map((date) {
+                    return Container(
+                      width: _style.columnWidth * _zoomLevel,
+                      decoration: BoxDecoration(
+                        color: _style.headerBackgroundColor,
+                        border: Border(
+                          right: BorderSide(
+                            color: _style.gridColor,
+                            width: _style.gridLineWidth,
+                          ),
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            _getWeekdayName(date.weekday),
+                            style: headerStyle,
+                          ),
+                          SizedBox(height: 4.h),
+                          Text(
+                            date.day.toString(),
+                            style: TextStyle(
+                              color: _style.dateTextColor,
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w300,
                             ),
                           ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                _getWeekdayName(date.weekday),
-                                style: headerStyle,
-                              ),
-                              SizedBox(height: 4.h),
-                              Text(
-                                date.day.toString(),
-                                style: TextStyle(
-                                  color: _style.dateTextColor,
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w300,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
+                        ],
+                      ),
+                    );
+                  }).toList(),
                 ),
               ),
             ),
@@ -635,28 +629,26 @@ class _TimeGanttChartState extends State<TimeGanttChart> {
       ),
       child: SingleChildScrollView(
         controller: _timeAxisScrollController,
-        physics:
-            widget.enableScroll
-                ? ClampingScrollPhysics()
-                : NeverScrollableScrollPhysics(),
+        physics: widget.enableScroll
+            ? ClampingScrollPhysics()
+            : NeverScrollableScrollPhysics(),
         child: Column(
-          children:
-              timeSlots.map((slot) {
-                return Container(
-                  height: _style.cellHeight,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: _style.timeAxisBackgroundColor,
-                    border: Border(
-                      bottom: BorderSide(
-                        color: _style.gridColor,
-                        width: _style.gridLineWidth,
-                      ),
-                    ),
+          children: timeSlots.map((slot) {
+            return Container(
+              height: _style.cellHeight,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: _style.timeAxisBackgroundColor,
+                border: Border(
+                  bottom: BorderSide(
+                    color: _style.gridColor,
+                    width: _style.gridLineWidth,
                   ),
-                  child: Text(slot, style: timeStyle),
-                );
-              }).toList(),
+                ),
+              ),
+              child: Text(slot, style: timeStyle),
+            );
+          }).toList(),
         ),
       ),
     );
@@ -669,25 +661,22 @@ class _TimeGanttChartState extends State<TimeGanttChart> {
     double totalHeight,
   ) {
     return GestureDetector(
-      onScaleUpdate:
-          widget.enableZoom
-              ? (details) => _handleZoom((details.scale - 1.0) * 0.1)
-              : null,
+      onScaleUpdate: widget.enableZoom
+          ? (details) => _handleZoom((details.scale - 1.0) * 0.1)
+          : null,
       child: Container(
         color: _style.chartBackgroundColor,
         child: SingleChildScrollView(
           controller: _contentScrollController,
           scrollDirection: Axis.horizontal,
-          physics:
-              widget.enableScroll
-                  ? ClampingScrollPhysics()
-                  : NeverScrollableScrollPhysics(),
+          physics: widget.enableScroll
+              ? ClampingScrollPhysics()
+              : NeverScrollableScrollPhysics(),
           child: SingleChildScrollView(
             controller: _chartVerticalScrollController,
-            physics:
-                widget.enableScroll
-                    ? ClampingScrollPhysics()
-                    : NeverScrollableScrollPhysics(),
+            physics: widget.enableScroll
+                ? ClampingScrollPhysics()
+                : NeverScrollableScrollPhysics(),
             child: SizedBox(
               width: totalWidth,
               height: totalHeight,
@@ -771,13 +760,12 @@ class _TimeGanttChartState extends State<TimeGanttChart> {
                 color: _getActivityColor(activity),
                 borderRadius:
                     _style.activityBorderRadius ?? BorderRadius.circular(3.r),
-                border:
-                    _style.activityBorderWidth > 0
-                        ? Border.all(
-                          color: _style.activityBorderColor,
-                          width: _style.activityBorderWidth,
-                        )
-                        : null,
+                border: _style.activityBorderWidth > 0
+                    ? Border.all(
+                        color: _style.activityBorderColor,
+                        width: _style.activityBorderWidth,
+                      )
+                    : null,
               ),
               child: Center(
                 child: Text(
@@ -888,7 +876,7 @@ class _TimeGanttChartState extends State<TimeGanttChart> {
   }
 
   String _getMonthName(int month) {
-  const  months = [
+    const months = [
       'Jan',
       'Feb',
       'Mar',
@@ -931,10 +919,9 @@ class GridPainter extends CustomPainter {
     final bgPaint = Paint()..color = backgroundColor;
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), bgPaint);
 
-    final paint =
-        Paint()
-          ..color = gridColor
-          ..strokeWidth = gridLineWidth;
+    final paint = Paint()
+      ..color = gridColor
+      ..strokeWidth = gridLineWidth;
 
     for (int i = 0; i <= columnCount; i++) {
       final x = i * columnWidth;

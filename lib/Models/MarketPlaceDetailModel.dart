@@ -1,3 +1,4 @@
+import 'package:mommilk_user/Utils/Money.dart';
 import 'package:get/get.dart';
 
 class MarketplaceDetailsModel {
@@ -14,7 +15,7 @@ class MarketplaceDetailsModel {
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  final int? originPrice;
+  final double? originPrice;
   final DateTime? purchasedOn;
   final String? brand;
   final List<String> materials;
@@ -82,9 +83,7 @@ class MarketplaceDetailsModel {
       userId: json["userId"] ?? 0,
       title: json["title"] ?? "",
       description: json["description"] ?? "",
-      price: (json["price"] is int)
-          ? (json["price"] as int).toDouble()
-          : double.tryParse(json["price"].toString()) ?? 0.0,
+      price: parseMoney(json["price"]) ?? 0.0,
       category: json["category"] ?? "",
       condition: json["condition"] ?? "",
       zipcode: json["zipcode"] ?? "",
@@ -92,7 +91,7 @@ class MarketplaceDetailsModel {
       status: json["status"] ?? "",
       createdAt: DateTime.tryParse(json["createdAt"] ?? "") ?? DateTime.now(),
       updatedAt: DateTime.tryParse(json["updatedAt"] ?? "") ?? DateTime.now(),
-      originPrice: json["originPrice"] as int?,
+      originPrice: parseMoney(json["originPrice"]),
       purchasedOn: json["purchasedOn"] != null
           ? DateTime.tryParse(json["purchasedOn"])
           : null,
@@ -107,7 +106,7 @@ class MarketplaceDetailsModel {
           .toList(),
       count: MarketplaceCount.fromJson(json["_count"] ?? {}),
       savedBy: json["savedBy"] ?? [],
-      currencySymbol: json["currency"]?["symbol"] ?? '\$',
+      currencySymbol: json["currency"]?["symbol"] ?? AppCurrency.symbol,
       currencyCode: json["currency"]?["code"] ?? 'INR',
     );
   }

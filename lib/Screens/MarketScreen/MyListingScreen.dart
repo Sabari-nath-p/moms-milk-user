@@ -1,3 +1,4 @@
+import 'package:mommilk_user/Utils/Money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -5,24 +6,23 @@ import 'package:get/get.dart';
 import 'package:mommilk_user/Screens/MarketScreen/EditListingScreen.dart';
 import 'package:mommilk_user/Screens/MarketScreen/ListingTypeSheet.dart';
 import 'package:mommilk_user/Screens/MarketScreen/Service/my_listing_controller.dart';
+import 'package:mommilk_user/Screens/MarketScreen/market_animations.dart';
+import 'package:mommilk_user/Screens/MarketScreen/market_card_parts.dart';
 
-const Color _kBackground = Color(0xFFF5F5F6);
-const Color _kRed = Color(0xFFE53935);
-const Color _kRedSoft = Color(0xFFFFF1F0);
+const Color _kBackground = Color(0xFFFEF7F5);
+const Color _kRed = Color(0xFFE8453C);
 const Color _kText = Color(0xFF1C1C1E);
+const Color _kInk = Color(0xFF111111);
 const Color _kSubText = Color(0xFF6E6E73);
 const Color _kMuted = Color(0xFF9A9AA0);
 const Color _kBorder = Color(0xFFE8E8EA);
-const Color _kField = Color(0xFFF1F1F3);
 const Color _kPlaceholder = Color(0xFFEDEDEF);
-
-const double _kSidePadding = 14;
-const double _kGridGap = 10;
 
 class MyListingsScreen extends StatelessWidget {
   MyListingsScreen({super.key});
 
   final MyListingsController controller = Get.put(MyListingsController());
+  final Set<int> _shownIds = {}; // cards that already played their entrance
 
   @override
   Widget build(BuildContext context) {
@@ -30,113 +30,77 @@ class MyListingsScreen extends StatelessWidget {
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: _kBackground,
+        floatingActionButton: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 600),
+          curve: Curves.elasticOut,
+          builder: (_, v, child) => Transform.scale(scale: v, child: child),
+          child: FloatingActionButton(
+            onPressed: () =>
+                showListingTypeSheet(context, onListed: controller.refreshAll),
+            backgroundColor: _kRed,
+            shape: const CircleBorder(),
+            child: Icon(Icons.add, color: Colors.white, size: 26.sp),
+          ),
+        ),
         body: SafeArea(
           bottom: false,
           child: GetBuilder<MyListingsController>(
-            builder: (_) {
-              final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
-              return Stack(
-                children: [
-                  Column(
-                    children: [
-                      _header(context),
-                      Expanded(child: _content(context)),
-                    ],
-                  ),
-                  if (!keyboardOpen)
-                    Positioned(
-                      left: 12,
-                      right: 12,
-                      bottom: 12 + MediaQuery.of(context).padding.bottom,
-                      child: _bottomBar(context),
-                    ),
-                ],
-              );
-            },
+            builder: (_) => Column(
+              children: [
+                _header(context),
+                Expanded(child: _content(context)),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  // ── HEADER (back + search, Active / Sold tabs) ───────────────────────────
+  // ── HEADER (back + title, search) ────────────────────────────────────────
   Widget _header(BuildContext context) {
-    return Container(
-      color: Colors.white,
+    return Padding(
+      padding: EdgeInsets.fromLTRB(4.w, 8.h, 16.w, 0),
       child: Column(
         children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(4.w, 6.h, _kSidePadding, 6.h),
-            child: Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.arrow_back, color: _kText),
-                  onPressed: () => Get.back(),
-                ),
-                Expanded(
-                  child: _SearchField(
-                    initialText: controller.searchQuery,
-                    onChanged: controller.setSearchQuery,
-                  ),
-                ),
-              ],
-            ),
-          ),
           Row(
             children: [
-              _tab('Active', controller.activeCount, 'ACTIVE'),
-              _tab('Sold', controller.soldCount, 'SOLD'),
+              IconButton(
+                icon: const Icon(Icons.arrow_back, color: _kText),
+                onPressed: () => Get.back(),
+              ),
+              Text(
+                'My Listings'.tr,
+                style: TextStyle(
+                  fontSize: 24.sp,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.black,
+                  letterSpacing: -0.3,
+                ),
+              ),
             ],
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(12.w, 8.h, 0, 12.h),
+            child: _SearchField(
+              initialText: controller.searchQuery,
+              onChanged: controller.setSearchQuery,
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _tab(String label, int count, String value) {
-    final selected = controller.statusFilter == value;
-
-    return Expanded(
-      child: InkWell(
-        onTap: () => controller.setStatusFilter(value),
-        child: Container(
-          height: 46.h,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: selected ? _kRed : _kBorder,
-                width: selected ? 2 : 1,
-              ),
-            ),
-          ),
-          child: Text(
-            '${label.tr} ($count)',
-            style: TextStyle(
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w500,
-              color: selected ? _kRed : _kSubText,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ── SCROLLING CONTENT (chips + grid) ─────────────────────────────────────
+  // ── SCROLLING CONTENT (count, chips, grid) ───────────────────────────────
   Widget _content(BuildContext context) {
     final items = controller.filteredListings;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final cardWidth = (screenWidth - _kSidePadding * 2 - _kGridGap) / 2;
-    final textScale = (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(
-      1.0,
-      1.3,
-    );
-    final cardHeight = cardWidth + 138 * textScale;
+    final bool loading = controller.isLoading && controller.listings.isEmpty;
 
-    final Widget? emptyState;
-    if (controller.isLoading && controller.listings.isEmpty) {
-      emptyState = const Center(child: CircularProgressIndicator(color: _kRed));
+    Widget? emptyState;
+    if (loading) {
+      emptyState = null;
     } else if (controller.hasError && controller.listings.isEmpty) {
       emptyState = _message(
         icon: Icons.cloud_off_outlined,
@@ -151,8 +115,6 @@ class MyListingsScreen extends StatelessWidget {
         icon: Icons.inventory_2_outlined,
         text: 'No listings found'.tr,
       );
-    } else {
-      emptyState = null;
     }
 
     return RefreshIndicator(
@@ -161,44 +123,72 @@ class MyListingsScreen extends StatelessWidget {
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
-          SliverToBoxAdapter(child: _chipsSection()),
-          if (emptyState != null)
+          SliverToBoxAdapter(child: _countHeader(items.length)),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(top: 12.h),
+              child: _chipsSection(),
+            ),
+          ),
+          if (loading)
+            const SliverToBoxAdapter(child: SkeletonGrid())
+          else if (emptyState != null)
             SliverFillRemaining(hasScrollBody: false, child: emptyState)
           else
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
-                _kSidePadding,
-                4,
-                _kSidePadding,
+                12.w,
+                0,
+                12.w,
                 96.h + MediaQuery.of(context).padding.bottom,
               ),
               sliver: SliverGrid(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  mainAxisSpacing: _kGridGap,
-                  crossAxisSpacing: _kGridGap,
-                  mainAxisExtent: cardHeight,
+                  crossAxisSpacing: 12.w,
+                  mainAxisSpacing: 18.h,
+                  mainAxisExtent: 205.h,
                 ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final item = items[index];
-                    return _AppearAnimation(
-                      key: ValueKey(item['id']),
-                      delay: Duration(milliseconds: 45 * index.clamp(0, 8)),
-                      child: _card(context, item),
-                    );
-                  },
-                  childCount: items.length,
-                  findChildIndexCallback: (key) {
-                    if (key is! ValueKey) return null;
-                    final i = items.indexWhere((e) => e['id'] == key.value);
-                    return i == -1 ? null : i;
-                  },
-                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final item = items[index];
+                  final int id = item['id'];
+                  return FadeSlideIn(
+                    key: ValueKey(id),
+                    animate: _shownIds.add(id),
+                    delay: Duration(milliseconds: (index % 4) * 80),
+                    child: PressableScale(child: _card(context, item)),
+                  );
+                }, childCount: items.length),
               ),
             ),
         ],
       ),
+    );
+  }
+
+  /// "N listings" with a line under it; the chips sit below the line.
+  Widget _countHeader(int count) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(16.w, 2.h, 16.w, 10.h),
+          child: Text(
+            '$count ${'listings'.tr}',
+            style: TextStyle(
+              fontSize: 18.sp,
+              fontWeight: FontWeight.w800,
+              color: Colors.black,
+            ),
+          ),
+        ),
+        Divider(
+          height: 1,
+          indent: 16.w,
+          endIndent: 16.w,
+          color: const Color(0xFFEDE0E0),
+        ),
+      ],
     );
   }
 
@@ -225,24 +215,24 @@ class MyListingsScreen extends StatelessWidget {
     );
   }
 
-  // ── CATEGORY CHIPS ───────────────────────────────────────────────────────
+  // ── CATEGORY CHIPS (built from the categories in the user's listings) ────
   Widget _chipsSection() {
     final categories = controller.categories;
-    if (categories.isEmpty) return SizedBox(height: 8.h);
+    if (categories.isEmpty) return SizedBox(height: 4.h);
 
-    return SizedBox(
-      height: 54.h,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(
-          horizontal: _kSidePadding,
-          vertical: 10.h,
+    return Padding(
+      padding: EdgeInsets.only(bottom: 12.h),
+      child: SizedBox(
+        height: 36.h,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          children: [
+            _categoryChip('ALL', 'All'.tr, Icons.apps_rounded),
+            for (final c in categories)
+              _categoryChip(c, _categoryLabel(c), _categoryIcon(c)),
+          ],
         ),
-        children: [
-          _categoryChip('ALL', 'All'.tr, Icons.apps_rounded),
-          for (final c in categories)
-            _categoryChip(c, _categoryLabel(c), _categoryIcon(c)),
-        ],
       ),
     );
   }
@@ -259,27 +249,34 @@ class MyListingsScreen extends StatelessWidget {
           controller.setCategoryFilter(value);
         },
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
           padding: EdgeInsets.symmetric(horizontal: 12.w),
-          alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? _kRedSoft : Colors.white,
-            borderRadius: BorderRadius.circular(20.r),
+            boxShadow: [
+              BoxShadow(
+                color: _kRed.withValues(alpha: selected ? 0.30 : 0),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+            color: selected ? _kRed : Colors.white,
+            borderRadius: BorderRadius.circular(12.r),
             border: Border.all(
-              color: selected ? _kRed : _kBorder,
-              width: selected ? 1.4 : 1,
+              color: selected ? _kRed : const Color(0xFFF0E4E4),
             ),
           ),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 15.sp, color: selected ? _kRed : _kSubText),
-              SizedBox(width: 6.w),
+              Icon(icon, size: 15.sp, color: selected ? Colors.white : _kRed),
+              SizedBox(width: 5.w),
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 12.5.sp,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? _kRed : _kText,
+                  color: selected ? Colors.white : Colors.black87,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12.sp,
                 ),
               ),
             ],
@@ -289,70 +286,77 @@ class MyListingsScreen extends StatelessWidget {
     );
   }
 
-  // ── PRODUCT CARD ─────────────────────────────────────────────────────────
+  // ── PRODUCT CARD (same design as the Marketplace screen) ─────────────────
+  /// These are the user's own listings, so they use the currency of the
+  /// country chosen in the profile. (/marketplace/my-listings returns "$".)
+  String _symbolOf(dynamic item) {
+    if (AppCurrency.symbol.isNotEmpty) return AppCurrency.symbol;
+    final c = item['currency'];
+    return (c is Map ? c['symbol'] : null)?.toString() ?? '';
+  }
+
+  String _agoLong(dynamic createdAt) {
+    final date = DateTime.tryParse(createdAt?.toString() ?? '');
+    if (date == null) return '';
+    final diff = DateTime.now().difference(date);
+    if (diff.inDays < 1) return 'today'.tr;
+    if (diff.inDays == 1) return 'yesterday'.tr;
+    if (diff.inDays < 7) return '${diff.inDays} ${'days ago'.tr}';
+    return '${(diff.inDays / 7).round()} ${'weeks ago'.tr}';
+  }
+
   Widget _card(BuildContext context, dynamic item) {
     final int id = item['id'];
-    final String status = item['status'] ?? '';
     final bool isBusy = controller.busyIds.contains(id);
-    final bool isActive = status == 'ACTIVE';
-    final bool isSold = status == 'SOLD';
+    final bool isSold = item['status'] == 'SOLD';
+    final bool isFree = item['isDonation'] == true;
+
+    final double price = parseMoney(item['price']) ?? 0;
+    final double? origin = (isSold || isFree)
+        ? null
+        : parseMoney(item['originPrice']);
+    final bool showOrigin = origin != null && origin > price;
+    final int? discount = showOrigin
+        ? (((origin - price) / origin) * 100).round()
+        : null;
+    final String symbol = _symbolOf(item);
 
     final place = _place(item);
+    final ago = _agoLong(item['createdAt']);
+    final meta = [place, ago].where((e) => e.isNotEmpty).join(', ');
 
-    return _Pressable(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () => _openSheet(context, item),
       child: IgnorePointer(
         ignoring: isBusy,
         child: Opacity(
           opacity: isBusy ? 0.55 : 1,
-          child: Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: _kBorder),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Column(
-              children: [
-                AspectRatio(
-                  aspectRatio: 1,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Image takes whatever height the text leaves, so the card
+              // can't overflow on any screen size.
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14.r),
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
                       _image(item, grayscale: isSold),
-                      if (isSold)
-                        Container(
-                          color: Colors.black.withValues(alpha: 0.28),
-                          alignment: Alignment.center,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              'Sold'.tr.toUpperCase(),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1,
-                                color: _kText,
-                              ),
-                            ),
-                          ),
+                      Positioned(
+                        left: 0,
+                        bottom: 0,
+                        child: PriceTab(
+                          price: isSold
+                              ? 'Sold'.tr
+                              : isFree
+                              ? 'Free'.tr
+                              : '$symbol${formatMoney(price)}',
+                          muted: isSold,
+                          background: _kBackground,
                         ),
-                      Positioned(left: 8, bottom: 8, child: _ageBadge(item)),
-                      Positioned(top: 6, right: 6, child: _menu(context, id)),
+                      ),
                       if (isBusy)
                         const Center(
                           child: SizedBox(
@@ -367,63 +371,78 @@ class MyListingsScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _priceRow(item),
-                        const SizedBox(height: 2),
-                        Text(
-                          item['title'] ?? '',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            height: 1.25,
-                            fontWeight: FontWeight.w600,
-                            color: _kText,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        if (place.isNotEmpty)
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.location_on_outlined,
-                                size: 12,
-                                color: _kMuted,
-                              ),
-                              const SizedBox(width: 2),
-                              Expanded(
-                                child: Text(
-                                  place,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: _kSubText,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        const Spacer(),
-                        _actionButton(
-                          label: isActive ? 'Mark sold' : 'Mark active',
-                          icon: isActive ? Icons.check : Icons.refresh,
-                          onTap: () => _confirmStatusChange(
-                            id,
-                            isActive ? 'SOLD' : 'ACTIVE',
-                          ),
-                        ),
-                      ],
+              ),
+              SizedBox(height: 7.h),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      item['title'] ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w600,
+                        color: isSold
+                            ? const Color(0xFF6F6366)
+                            : const Color(0xFF231B1D),
+                      ),
                     ),
                   ),
+                  GestureDetector(
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      _openEdit(id);
+                    },
+                    child: Padding(
+                      padding: EdgeInsets.only(left: 6.w),
+                      child: Icon(
+                        Icons.edit_outlined,
+                        size: 18.sp,
+                        color: const Color(0xFF7A6D70),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (showOrigin) ...[
+                SizedBox(height: 2.h),
+                Row(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(right: 7.w),
+                      child: Text(
+                        '$symbol${formatMoney(origin)}',
+                        style: TextStyle(
+                          fontSize: 10.5.sp,
+                          color: const Color(0xFF7A6D70),
+                          decoration: TextDecoration.lineThrough,
+                          decorationColor: const Color(0xFF7A6D70),
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '$discount% ${'off'.tr}',
+                      style: TextStyle(
+                        fontSize: 10.5.sp,
+                        color: const Color(0xFF17814A),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
                 ),
               ],
-            ),
+              SizedBox(height: 3.h),
+              Text(
+                meta,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10.sp,
+                  color: const Color(0xFF6F6366),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -441,8 +460,11 @@ class MyListingsScreen extends StatelessWidget {
     final placeholder = Container(
       color: _kPlaceholder,
       alignment: Alignment.center,
-      child: Icon(_categoryIcon(item['category']?.toString() ?? ''),
-          color: const Color(0xFFC4C4C9), size: 38),
+      child: Icon(
+        _categoryIcon(item['category']?.toString() ?? ''),
+        color: const Color(0xFFC4C4C9),
+        size: 38,
+      ),
     );
 
     if (url.isEmpty) return placeholder;
@@ -467,40 +489,6 @@ class MyListingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _ageBadge(dynamic item) {
-    final age = _timeAgo(item['createdAt']);
-    if (age.isEmpty) return const SizedBox.shrink();
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
-            blurRadius: 4,
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.schedule, size: 11, color: _kSubText),
-          const SizedBox(width: 3),
-          Text(
-            age,
-            style: const TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w600,
-              color: _kText,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _priceRow(dynamic item) {
     final isFree = item['isDonation'] == true;
     final num price = item['price'] is num ? item['price'] : 0;
@@ -512,17 +500,17 @@ class MyListingsScreen extends StatelessWidget {
       textBaseline: TextBaseline.alphabetic,
       children: [
         Text(
-          isFree ? 'Free'.tr : '\$$price',
+          isFree ? 'Free'.tr : '${_symbolOf(item)}${formatMoney(price)}',
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w800,
-            color: _kRed,
+            color: _kInk,
           ),
         ),
         if (showOrigin) ...[
           const SizedBox(width: 6),
           Text(
-            '\$$origin',
+            '${_symbolOf(item)}${formatMoney(origin)}',
             style: const TextStyle(
               fontSize: 11,
               color: _kMuted,
@@ -531,184 +519,6 @@ class MyListingsScreen extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-
-  Widget _actionButton({
-    required String label,
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: _kRedSoft,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: const BorderSide(color: _kRed, width: 1),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () {
-          HapticFeedback.lightImpact();
-          onTap();
-        },
-        child: SizedBox(
-          height: 32,
-          width: double.infinity,
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icon, size: 14, color: _kRed),
-                  const SizedBox(width: 4),
-                  Text(
-                    label.tr,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                      color: _kRed,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _menu(BuildContext context, int id) {
-    return PopupMenuButton<String>(
-      padding: EdgeInsets.zero,
-      color: Colors.white,
-      surfaceTintColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      onSelected: (value) {
-        if (value == 'edit') _openEdit(id);
-        if (value == 'delete') _confirmDelete(id);
-      },
-      itemBuilder: (_) => [
-        PopupMenuItem(
-          value: 'edit',
-          child: Row(
-            children: [
-              const Icon(Icons.edit_outlined, size: 18, color: _kText),
-              const SizedBox(width: 10),
-              Text('Edit'.tr),
-            ],
-          ),
-        ),
-        PopupMenuItem(
-          value: 'delete',
-          child: Row(
-            children: [
-              const Icon(Icons.delete_outline, size: 18, color: _kRed),
-              const SizedBox(width: 10),
-              Text('Delete'.tr, style: const TextStyle(color: _kRed)),
-            ],
-          ),
-        ),
-      ],
-      child: Container(
-        width: 28,
-        height: 28,
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.94),
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.14),
-              blurRadius: 4,
-            ),
-          ],
-        ),
-        child: const Icon(Icons.more_vert, size: 17, color: _kText),
-      ),
-    );
-  }
-
-  // ── BOTTOM BAR (like a cart bar) ─────────────────────────────────────────
-  Widget _bottomBar(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 500),
-      curve: Curves.easeOutBack,
-      builder: (context, value, child) => Opacity(
-        opacity: value.clamp(0.0, 1.0),
-        child: Transform.translate(offset: Offset(0, (1 - value) * 70), child: child),
-      ),
-      child: Material(
-        color: _kRed,
-        elevation: 6,
-        shadowColor: _kRed.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () {
-            HapticFeedback.mediumImpact();
-            showListingTypeSheet(context, onListed: controller.refreshAll);
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
-              children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.inventory_2_outlined,
-                    color: Colors.white,
-                    size: 18,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${controller.activeCount} ${'Active'.tr} · '
-                        '${controller.soldCount} ${'Sold'.tr}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                        ),
-                      ),
-                      Text(
-                        'Sell something new'.tr,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Colors.white.withValues(alpha: 0.85),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  'Add item'.tr,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
-                ),
-                const Icon(Icons.chevron_right, color: Colors.white, size: 22),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 
@@ -774,7 +584,10 @@ class MyListingsScreen extends StatelessWidget {
                         const SizedBox(height: 3),
                         Text(
                           [place, age].where((e) => e.isNotEmpty).join(' · '),
-                          style: const TextStyle(fontSize: 11.5, color: _kMuted),
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: _kMuted,
+                          ),
                         ),
                       ],
                     ),
@@ -834,10 +647,7 @@ class MyListingsScreen extends StatelessWidget {
                   _confirmDelete(id);
                 },
                 icon: const Icon(Icons.delete_outline, size: 18, color: _kRed),
-                label: Text(
-                  'Delete'.tr,
-                  style: const TextStyle(color: _kRed),
-                ),
+                label: Text('Delete'.tr, style: const TextStyle(color: _kRed)),
               ),
             ],
           ),
@@ -873,34 +683,98 @@ class MyListingsScreen extends StatelessWidget {
     );
   }
 
+  /// Confirmation shown as a bottom sheet (Mark sold / Mark active / Delete).
   void _confirmDialog({
     required String title,
     required String message,
     required String confirmLabel,
     required VoidCallback onConfirm,
   }) {
-    Get.dialog(
-      AlertDialog(
-        backgroundColor: Colors.white,
-        title: Text(title.tr),
-        content: Text(message.tr),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text('Cancel'.tr, style: const TextStyle(color: _kSubText)),
+    Get.bottomSheet(
+      SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 18),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+              Text(
+                title.tr,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: _kText,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                message.tr,
+                style: const TextStyle(
+                  fontSize: 14,
+                  height: 1.4,
+                  color: _kSubText,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Get.back(),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: _kText,
+                        side: const BorderSide(color: _kBorder),
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: Text('Cancel'.tr),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Get.back();
+                        onConfirm();
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _kRed,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: Text(
+                        confirmLabel.tr,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-          ElevatedButton(
-            onPressed: () {
-              Get.back();
-              onConfirm();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _kRed,
-              foregroundColor: Colors.white,
-            ),
-            child: Text(confirmLabel.tr),
-          ),
-        ],
+        ),
+      ),
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
     );
   }
@@ -908,7 +782,9 @@ class MyListingsScreen extends StatelessWidget {
   // ── HELPERS ──────────────────────────────────────────────────────────────
   String _place(dynamic item) {
     final place = item['placeName']?.toString().trim() ?? '';
-    return place.isNotEmpty ? place : (item['zipcode']?.toString().trim() ?? '');
+    return place.isNotEmpty
+        ? place
+        : (item['zipcode']?.toString().trim() ?? '');
   }
 
   /// "CAR_SEATS" -> "Car Seats" (unless the app has a translation for it).
@@ -991,8 +867,13 @@ class _SearchFieldState extends State<_SearchField> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 42,
+    return Container(
+      height: 46,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFF0E4E4)),
+      ),
       child: TextField(
         controller: _text,
         onChanged: (value) {
@@ -1000,6 +881,7 @@ class _SearchFieldState extends State<_SearchField> {
           widget.onChanged(value);
         },
         textInputAction: TextInputAction.search,
+        textAlignVertical: TextAlignVertical.center,
         cursorColor: _kRed,
         style: const TextStyle(fontSize: 14, color: _kText),
         decoration: InputDecoration(
@@ -1016,71 +898,14 @@ class _SearchFieldState extends State<_SearchField> {
                     widget.onChanged('');
                   },
                 ),
-          filled: true,
-          fillColor: _kField,
-          contentPadding: EdgeInsets.zero,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          filled: false,
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(vertical: 14),
         ),
       ),
-    );
-  }
-}
-
-/// Shrinks slightly while pressed, like a tap on a product card.
-class _Pressable extends StatefulWidget {
-  final Widget child;
-  final VoidCallback onTap;
-
-  const _Pressable({required this.child, required this.onTap});
-
-  @override
-  State<_Pressable> createState() => _PressableState();
-}
-
-class _PressableState extends State<_Pressable> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapCancel: () => setState(() => _pressed = false),
-      onTapUp: (_) => setState(() => _pressed = false),
-      onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _pressed ? 0.97 : 1,
-        duration: const Duration(milliseconds: 120),
-        child: widget.child,
-      ),
-    );
-  }
-}
-
-/// Fades and slides its child up the first time it appears.
-class _AppearAnimation extends StatelessWidget {
-  final Widget child;
-  final Duration delay;
-
-  const _AppearAnimation({super.key, required this.child, required this.delay});
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 280) + delay,
-      curve: Curves.easeOutCubic,
-      builder: (context, value, child) => Opacity(
-        opacity: value,
-        child: Transform.translate(
-          offset: Offset(0, (1 - value) * 18),
-          child: child,
-        ),
-      ),
-      child: child,
     );
   }
 }
