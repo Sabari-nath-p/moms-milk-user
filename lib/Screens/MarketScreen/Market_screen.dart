@@ -1374,7 +1374,11 @@ class _MarketScreenState extends State<MarketScreen> {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => Get.to(
-        () => ProductDetailsScreen(listingId: p.id, distanceKm: p.distanceKm),
+        () => ProductDetailsScreen(
+          listingId: p.id,
+          distanceKm: p.distanceKm,
+          isVendor: p.isVendor,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1537,7 +1541,11 @@ class _MarketScreenState extends State<MarketScreen> {
 
     return GestureDetector(
       onTap: () => Get.to(
-        () => ProductDetailsScreen(listingId: p.id, distanceKm: p.distanceKm),
+        () => ProductDetailsScreen(
+          listingId: p.id,
+          distanceKm: p.distanceKm,
+          isVendor: p.isVendor,
+        ),
       ),
       child: Container(
         decoration: BoxDecoration(
@@ -1767,6 +1775,7 @@ class _MarketScreenState extends State<MarketScreen> {
                                 () => ProductDetailsScreen(
                                   listingId: p.id,
                                   distanceKm: p.distanceKm,
+                                  isVendor: p.isVendor,
                                 ),
                               ),
                               child: Container(

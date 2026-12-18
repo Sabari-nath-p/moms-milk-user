@@ -11,7 +11,9 @@ import 'package:mommilk_user/Screens/AuthenticationScreen/AuthenticationScreen.d
 import 'package:mommilk_user/Screens/AuthenticationScreen/Controller/AuthController.dart';
 import 'package:mommilk_user/Screens/HomeScreen/Controller/HomeController.dart';
 import 'package:mommilk_user/Screens/HomeScreen/Views/HBabyListCard.dart';
+import 'package:mommilk_user/Screens/CartScreen/CartScreen.dart';
 import 'package:mommilk_user/Screens/MarketScreen/MyListingScreen.dart';
+import 'package:mommilk_user/Screens/OrdersScreen/OrdersScreen.dart';
 import 'package:mommilk_user/Utils/ApiService.dart';
 import 'package:mommilk_user/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -210,6 +212,28 @@ Widget _buildUserCard(BuildContext context) {
             ),
             SizedBox(height: 16.h),
 
+            _buildSettingItem(
+              context,
+              'My Cart'.tr,
+              'Items you added from shops'.tr,
+              Icons.shopping_cart_outlined,
+              () {
+                Get.to(() => const CartScreen());
+              },
+            ),
+
+            Divider(height: 24.h),
+            _buildSettingItem(
+              context,
+              'My Orders'.tr,
+              'Track and manage your orders'.tr,
+              Icons.receipt_long_outlined,
+              () {
+                Get.to(() => const OrdersScreen());
+              },
+            ),
+
+            Divider(height: 24.h),
             _buildSettingItem(
               context,
               'My Listings'.tr,

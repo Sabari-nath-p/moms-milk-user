@@ -661,7 +661,10 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
     final int? discPct = item.discountPercent;
 
     return GestureDetector(
-      onTap: () => Get.to(() => ProductDetailsScreen(listingId: item.id)),
+      onTap: () => Get.to(() => ProductDetailsScreen(
+          listingId: item.id,
+          isVendor: item.isVendor,
+        )),
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,

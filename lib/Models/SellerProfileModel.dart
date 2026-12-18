@@ -96,6 +96,7 @@ class SellerListingItem {
   final List<ListingImage> images;
   final int savedByCount;
   final String currencySymbol;
+  final bool isVendor;
 
   SellerListingItem({
     required this.id,
@@ -122,6 +123,7 @@ class SellerListingItem {
     this.images = const [],
     this.savedByCount = 0,
     this.currencySymbol = '\$',
+    this.isVendor = false,
   });
 
   /// Discount % from originPrice vs price — same formula as the other
@@ -184,6 +186,7 @@ class SellerListingItem {
           .toList(),
       savedByCount: (json["_count"] as Map<String, dynamic>?)?["savedBy"] ?? 0,
       currencySymbol: json["currency"]?["symbol"] ?? AppCurrency.symbol,
+      isVendor: (json["isFromVendor"] ?? json["isVendor"]) == true,
     );
   }
 }
