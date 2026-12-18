@@ -42,6 +42,7 @@ class HRequestCard extends StatelessWidget {
                   "My Connections".tr,
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
+                    
                     color: controller.connectionTabIndex == 0
                         ? selectedColor
                         : unselectedColor,

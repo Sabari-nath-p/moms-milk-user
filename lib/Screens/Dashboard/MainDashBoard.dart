@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:mommilk_user/Screens/AuthenticationScreen/Controller/AuthController.dart';
+import 'package:mommilk_user/Screens/CartScreen/Views/ViewCartBar.dart';
 import 'package:mommilk_user/Screens/ChatListScreen/Controller/ChatController.dart';
 import 'package:mommilk_user/Screens/ConnectScreen/ConnectScreen.dart';
 import 'package:mommilk_user/Screens/ChatListScreen/ChatScreen.dart';
@@ -115,27 +116,21 @@ class MainDashboard extends StatelessWidget {
         }
 
         return Scaffold(
-          body: currentScreen,
+          // The cart bar floats, centred, over Home and Market.
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              currentScreen,
+              if (controller.selectedMenu == 0 || controller.selectedMenu == 1)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 12.h,
+                  child: const Center(child: ViewCartBar()),
+                ),
+            ],
+          ),
           backgroundColor: Colors.white,
-          appBar: (controller.selectedMenu == 3)
-              ? AppBar(
-                  backgroundColor: Colors.white,
-                  elevation: 0,
-                  scrolledUnderElevation: 0,
-                  centerTitle: true,
-                  title: Text(
-                    "My Connections".tr,
-                    style: TextStyle(
-                      fontSize: 20.sp,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black,
-                      fontFamily: "Inter",
-                    ),
-                  ),
-                )
-              // HDashboardHome() (tab 0) renders its own "Mom's Milk" header +
-              // notification bell, matching the approved design — no AppBar here.
-              : null,
           bottomNavigationBar: NavigationBarTheme(
             data: NavigationBarThemeData(
               labelTextStyle: WidgetStateProperty.resolveWith((states) {

@@ -156,6 +156,7 @@ class AppTranslations extends Translations {
       "Milk Donar": "Donante de leche",
       "Milk Recipient": "Receptor de leche",
       "Enter Message": "Escribe un mensaje",
+      "Type a message": "Escribe un mensaje",
       "Baby profile created successfully!":
           "¡Perfil del bebé creado con éxito!",
 
@@ -494,6 +495,7 @@ class AppTranslations extends Translations {
       "Accept": "Aceptar",
       "Send a message": "Enviar un mensaje",
       "Enter Message": "Ingrese mensaje",
+      "Type a message": "Ingrese mensaje",
 
       "Please provide additional information to help ensure safe milk donation":
           "Por favor proporciona información adicional para ayudar a garantizar una donación segura de leche",

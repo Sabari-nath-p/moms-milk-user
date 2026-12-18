@@ -2,6 +2,9 @@ import 'package:mommilk_user/Utils/Money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:mommilk_user/Screens/CartScreen/CartScreen.dart';
+import 'package:mommilk_user/Screens/CartScreen/Service/cart_controller.dart';
+import 'package:mommilk_user/Screens/CartScreen/Views/VariantPickerSheet.dart';
 import 'package:mommilk_user/Screens/MarketScreen/SellerProfileScreen.dart';
 import 'package:mommilk_user/Screens/MarketScreen/Service/market_controller.dart';
 import 'package:mommilk_user/Utils/ShareLinks.dart';
@@ -9,7 +12,15 @@ import 'package:mommilk_user/Utils/ShareLinks.dart';
 class ProductDetailsScreen extends StatefulWidget {
   final int listingId;
   final double? distanceKm;
-  ProductDetailsScreen({super.key, required this.listingId, this.distanceKm});
+
+  /// True for vendor (shop) products, which load from `/ecom/products/{id}`.
+  final bool isVendor;
+  ProductDetailsScreen({
+    super.key,
+    required this.listingId,
+    this.distanceKm,
+    this.isVendor = false,
+  });
 
   @override
   State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
@@ -17,6 +28,7 @@ class ProductDetailsScreen extends StatefulWidget {
 
 class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   final MarketController _ctrl = Get.find<MarketController>();
+  final CartController _cart = CartController.to;
   final PageController _pageCtrl = PageController();
   int _imgIndex = 0;
   bool _liked = false;
@@ -29,7 +41,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _ctrl.clearMarketplaceDetails();
-      _ctrl.fetchMarketplaceDetails(widget.listingId);
+      _ctrl.fetchMarketplaceDetails(
+        widget.listingId,
+        isVendor: widget.isVendor,
+      );
     });
   }
 
@@ -112,6 +127,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
         final catLabel = p.category
             .split('_')
+            .where((w) => w.isNotEmpty)
             .map((w) => w[0].toUpperCase() + w.substring(1).toLowerCase())
             .join(' ')
             .tr;
@@ -306,9 +322,12 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     children: [
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onTap: () => Get.to(
-                          () => SellerProfileScreen(userId: p.user.id),
-                        ),
+                        // A shop's id is not a user id, so there is no profile.
+                        onTap: p.isVendor
+                            ? null
+                            : () => Get.to(
+                                () => SellerProfileScreen(userId: p.user.id),
+                              ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
@@ -810,6 +829,127 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     child: Icon(icon, size: size ?? 17.sp, color: iconColor),
   );
 
+  /// Vendor listings: pick a variant when there are any, then add to the cart.
+  /// The listing id is the shop product id.
+  Future<void> _addToCart(dynamic p) async {
+    if (_cart.isAdding) return;
+    final variants = await _cart.fetchVariants(p.id);
+    int? variantId;
+    if (variants.isNotEmpty) {
+      if (!mounted) return;
+      final picked = await showVariantPickerSheet(
+        context,
+        variants: variants,
+        currencySymbol: p.currencySymbol,
+      );
+      if (picked == null) return;
+      variantId = picked.id;
+    }
+    final added = await _cart.addToCart(productId: p.id, variantId: variantId);
+    // addToCart shows the "Added to cart" toast; then return to the list.
+    if (added && mounted) Get.back();
+  }
+
+  Widget _actionButton(dynamic p) {
+    // Vendor (shop) listings: add to cart. Everything else: chat with seller.
+    if (p.isVendor == true) {
+      return GetBuilder<CartController>(
+        builder: (_) => Row(
+          children: [
+            SizedBox(
+              width: 52.w,
+              height: 52.w,
+              child: OutlinedButton(
+                onPressed: () => Get.to(() => const CartScreen()),
+                style: OutlinedButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  side: BorderSide(color: Colors.grey.shade300),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14.r),
+                  ),
+                ),
+                child: Icon(
+                  Icons.shopping_cart_outlined,
+                  size: 24.sp,
+                  color: Colors.black,
+                ),
+              ),
+            ),
+            SizedBox(width: 10.w),
+            Expanded(
+              child: SizedBox(
+                height: 52.w,
+                child: ElevatedButton.icon(
+                  onPressed: _cart.isAdding ? null : () => _addToCart(p),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Color(0xFFDC3545),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14.r),
+                    ),
+                  ),
+                  icon: _cart.isAdding
+                      ? SizedBox(
+                          width: 16.w,
+                          height: 16.w,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Icon(Icons.add_shopping_cart, size: 22.sp),
+                  label: Text(
+                    'Add to cart'.tr,
+                    style: TextStyle(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return SizedBox(
+      height: 52.w,
+      child: ElevatedButton.icon(
+        // Starts (or resumes) a chat with the seller about this listing.
+        onPressed: _ctrl.isInitiatingChat
+            ? null
+            : () => _ctrl.initiatePurchaseChat(
+                listingId: p.id,
+                sellerId: p.user.id,
+                sellerName: p.user.name,
+              ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Color(0xFFDC3545),
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14.r),
+          ),
+        ),
+        icon: _ctrl.isInitiatingChat
+            ? SizedBox(
+                width: 16.w,
+                height: 16.w,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
+            : Icon(Icons.chat_bubble_outline, size: 22.sp),
+        label: Text(
+          'Chat with seller'.tr,
+          style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+  }
+
   Widget _bottomBar(dynamic p) => Container(
     padding: EdgeInsets.fromLTRB(
       16.w,
@@ -840,43 +980,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           ),
         ),
         SizedBox(width: 14.w),
-        Expanded(
-          child: SizedBox(
-            height: 42.w,
-            child: ElevatedButton.icon(
-              // Starts (or resumes) a chat with the seller about this listing.
-              onPressed: _ctrl.isInitiatingChat
-                  ? null
-                  : () => _ctrl.initiatePurchaseChat(
-                      listingId: p.id,
-                      sellerId: p.user.id,
-                      sellerName: p.user.name,
-                    ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFFDC3545),
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14.r),
-                ),
-              ),
-              icon: _ctrl.isInitiatingChat
-                  ? SizedBox(
-                      width: 16.w,
-                      height: 16.w,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Icon(Icons.chat_bubble_outline, size: 17.sp),
-              label: Text(
-                'Chat with seller'.tr,
-                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w700),
-              ),
-            ),
-          ),
-        ),
+        Expanded(child: _actionButton(p)),
       ],
     ),
   );

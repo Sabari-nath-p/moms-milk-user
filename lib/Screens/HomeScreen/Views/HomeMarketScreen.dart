@@ -1420,7 +1420,11 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
 
     return GestureDetector(
       onTap: () => Get.to(
-        () => ProductDetailsScreen(listingId: p.id, distanceKm: p.distanceKm),
+        () => ProductDetailsScreen(
+          listingId: p.id,
+          distanceKm: p.distanceKm,
+          isVendor: p.isVendor,
+        ),
       ),
       child: Container(
         decoration: BoxDecoration(
@@ -1649,6 +1653,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
                         () => ProductDetailsScreen(
                           listingId: p.id,
                           distanceKm: p.distanceKm,
+                          isVendor: p.isVendor,
                         ),
                       ),
                       child: Row(

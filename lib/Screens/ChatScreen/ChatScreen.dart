@@ -1,12 +1,15 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:get/get_state_manager/src/simple/list_notifier.dart';
 import 'package:get/state_manager.dart';
+import 'package:intl/intl.dart';
 import 'package:mommilk_user/Screens/AuthenticationScreen/Controller/AuthController.dart';
 import 'package:mommilk_user/Screens/ChatListScreen/Controller/ChatController.dart';
+import 'package:mommilk_user/Screens/ChatListScreen/Models/ChatModel.dart';
 import 'package:mommilk_user/Screens/ChatScreen/Widget/MessageCard.dart';
 import 'package:mommilk_user/Screens/ChatScreen/Widget/MessageTitleCard.dart';
 import 'package:mommilk_user/Screens/ChatScreen/Widget/MessageTypeCard.dart';
@@ -36,46 +39,101 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: GetBuilder<Chatcontroller>(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: GetBuilder<Chatcontroller>(
           builder: (__) {
             return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                MessageTitleCard(),
+                Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFFEF0F0), Color(0xFFFEFAFA)],
+                    ),
+                  ),
+                  child: SafeArea(bottom: false, child: MessageTitleCard()),
+                ),
                 Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 10.w),
-                    child: SingleChildScrollView(
-                      reverse: true,
-                      controller: __.scrollController,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        spacing: 20.h,
-                        children: [
-                          SizedBox(height: 20.h),
-                          for (var data in __.messageList)
-                            MessageCard(
-                              isRead: data.isRead,
-                              isSented: data.senderId == user.id,
-                              message: data.content,
-                              messageTime: data.createdAt.toLocal().toString(),
-                            ),
-                          SizedBox(height: 20.h),
-                        ],
-                      ),
+                  child: SingleChildScrollView(
+                    reverse: true,
+                    controller: __.scrollController,
+                    padding: EdgeInsets.symmetric(horizontal: 20.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(height: 16.h),
+                        ..._messages(__.messageList),
+                        SizedBox(height: 22.h),
+                      ],
                     ),
                   ),
                 ),
-                MessageTypeCard(),
+                SafeArea(top: false, child: MessageTypeCard()),
               ],
             );
           },
         ),
       ),
+    );
+  }
+
+  /// The bubbles, with a date line above the first message of each day.
+  List<Widget> _messages(List<ChatMessage> messages) {
+    final widgets = <Widget>[];
+    DateTime? day;
+
+    for (final data in messages) {
+      final time = data.createdAt.toLocal();
+      final date = DateUtils.dateOnly(time);
+
+      if (date != day) {
+        if (day != null) widgets.add(SizedBox(height: 16.h));
+        widgets.add(_dateLine(date));
+        widgets.add(SizedBox(height: 16.h));
+        day = date;
+      } else {
+        widgets.add(SizedBox(height: 10.h));
+      }
+
+      widgets.add(
+        MessageCard(
+          isRead: data.isRead,
+          isSented: data.senderId == user.id,
+          message: data.content,
+          messageTime: time.toString(),
+        ),
+      );
+    }
+
+    return widgets;
+  }
+
+  Widget _dateLine(DateTime date) {
+    final line = Container(width: 34.w, height: 1, color: Color(0xFFB9B5B6));
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        line,
+        SizedBox(width: 14.w),
+        Text(
+          DateFormat("dd MMM yyyy").format(date),
+          style: TextStyle(
+            fontSize: 11.5.sp,
+            height: 1.3,
+            letterSpacing: 0,
+            fontWeight: FontWeight.w600,
+            color: const Color(0xFF6A6667),
+          ),
+        ),
+        SizedBox(width: 14.w),
+        line,
+      ],
     );
   }
 }

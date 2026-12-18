@@ -14,7 +14,7 @@ class MarketplaceListing {
   final String status;
   final DateTime createdAt;
   final DateTime updatedAt;
-
+  final bool isVendor;
   final double? originPrice;
   final DateTime? purchasedOn;
   final String? brand;
@@ -43,6 +43,7 @@ class MarketplaceListing {
     required this.status,
     required this.createdAt,
     required this.updatedAt,
+    this.isVendor = false,
     this.originPrice,
     this.purchasedOn,
     this.brand,
@@ -82,6 +83,13 @@ class MarketplaceListing {
     return '${distanceKm!.round()} km';
   }
 
+  /// Prices may arrive as 200 or 200.0 (or a numeric string).
+  static int? _toInt(dynamic v) {
+    if (v is num) return v.round();
+    if (v is String) return num.tryParse(v)?.round();
+    return null;
+  }
+
   factory MarketplaceListing.fromJson(Map<String, dynamic> json) {
     return MarketplaceListing(
       id: json["id"] ?? 0,
@@ -115,6 +123,7 @@ class MarketplaceListing {
           .map((e) => ListingImage.fromJson(e))
           .toList(),
       count: ListingCount.fromJson(json["_count"] ?? {}),
+      isVendor: (json["isFromVendor"] ?? json["isVendor"]) == true,
     );
   }
 }

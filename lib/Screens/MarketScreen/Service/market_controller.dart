@@ -91,9 +91,6 @@ class MarketController extends GetxController {
     int limit = 20,
     bool isRefresh = false,
   }) async {
-    print("======= FETCH MARKETPLACE CALLED =======");
-    print("instance: $hashCode | page: $page | category: $category");
-
     try {
       if (page == 1) {
         isLoading = true;
@@ -314,45 +311,28 @@ class MarketController extends GetxController {
     }
   }
 
-  Future<void> fetchMarketplaceDetails(int listingId) async {
-    print("======= FETCH DETAIL: $listingId =======");
+  /// Vendor (shop) products come from `/ecom/products/{id}`, everything else
+  /// from `/marketplace/listings/{id}`. When the caller doesn't know whether
+  /// it is a vendor product (banners, seller profile), the marketplace
+  /// response says so and the shop product is then loaded instead.
+  Future<void> fetchMarketplaceDetails(
+    int listingId, {
+    bool isVendor = false,
+  }) async {
+    print("======= FETCH DETAIL: $listingId (vendor: $isVendor) =======");
     try {
       isDetailsLoading = true;
       update();
 
-      await ApiService.request(
-        endpoint: "/marketplace/listings/$listingId",
-        method: Api.GET,
-        requiresAuth: true,
-        onSuccess: (response) {
-          try {
-            final jsonData = response.data;
-            final Map<String, dynamic>? data =
-                (jsonData is Map<String, dynamic> &&
-                    jsonData.containsKey("data"))
-                ? jsonData["data"]
-                : (jsonData is Map<String, dynamic> ? jsonData : null);
-
-            if (data == null) {
-              marketplaceDetails = null;
-              return;
-            }
-            marketplaceDetails = MarketplaceDetailsModel.fromJson(data);
-            print(
-              "======= DETAIL LOADED: ${marketplaceDetails?.title} =======",
-            );
-          } catch (e, st) {
-            print("======= DETAIL PARSE ERROR: $e =======");
-            print("$st");
-          }
-        },
-        onServerError: (status, message) {
-          print("======= DETAIL SERVER ERROR $status: $message =======");
-        },
-        onError: (error) {
-          print("======= DETAIL ERROR: $error =======");
-        },
-      );
+      if (isVendor) {
+        // Added by a vendor: the shop product endpoint.
+        await _fetchVendorProductDetails(listingId);
+      } else if (await _fetchListingDetails(listingId)) {
+        // The listing turned out to be a vendor product (the caller didn't
+        // know): load it from the shop endpoint. Everything else stays on
+        // /marketplace/listings/{id}.
+        await _fetchVendorProductDetails(listingId);
+      }
     } catch (e, st) {
       print("======= DETAIL FETCH ERROR: $e =======");
       print("$st");
@@ -360,6 +340,79 @@ class MarketController extends GetxController {
       isDetailsLoading = false;
       update();
     }
+  }
+
+  /// Loads `/ecom/products/{id}`. Keeps whatever is already shown if it fails.
+  Future<void> _fetchVendorProductDetails(int productId) async {
+    await ApiService.request(
+      endpoint: "/ecom/products/$productId",
+      method: Api.GET,
+      requiresAuth: false,
+      onSuccess: (response) {
+        try {
+          final jsonData = response.data;
+          final data = jsonData is Map && jsonData["data"] is Map
+              ? jsonData["data"]
+              : jsonData;
+          if (data is Map) {
+            marketplaceDetails = MarketplaceDetailsModel.fromEcomProduct(
+              Map<String, dynamic>.from(data),
+            );
+            print(
+              "======= VENDOR DETAIL LOADED: ${marketplaceDetails?.title} =======",
+            );
+          }
+        } catch (e, st) {
+          print("======= VENDOR DETAIL PARSE ERROR: $e =======");
+          print("$st");
+        }
+      },
+      onServerError: (status, message) {
+        print("======= VENDOR DETAIL SERVER ERROR $status: $message =======");
+      },
+      onError: (error) {
+        print("======= VENDOR DETAIL ERROR: $error =======");
+      },
+    );
+  }
+
+  /// Loads `/marketplace/listings/{id}`. Returns true when the result is a
+  /// vendor listing, which the caller then replaces with the shop product.
+  Future<bool> _fetchListingDetails(int listingId) async {
+    var isVendorListing = false;
+    print("======= FETCH DETAIL: $listingId =======");
+    await ApiService.request(
+      endpoint: "/marketplace/listings/$listingId",
+      method: Api.GET,
+      requiresAuth: true,
+      onSuccess: (response) {
+        try {
+          final jsonData = response.data;
+          final Map<String, dynamic>? data =
+              (jsonData is Map<String, dynamic> && jsonData.containsKey("data"))
+              ? jsonData["data"]
+              : (jsonData is Map<String, dynamic> ? jsonData : null);
+
+          if (data == null) {
+            marketplaceDetails = null;
+            return;
+          }
+          marketplaceDetails = MarketplaceDetailsModel.fromJson(data);
+          isVendorListing = marketplaceDetails?.isVendor == true;
+          print("======= DETAIL LOADED: ${marketplaceDetails?.title} =======");
+        } catch (e, st) {
+          print("======= DETAIL PARSE ERROR: $e =======");
+          print("$st");
+        }
+      },
+      onServerError: (status, message) {
+        print("======= DETAIL SERVER ERROR $status: $message =======");
+      },
+      onError: (error) {
+        print("======= DETAIL ERROR: $error =======");
+      },
+    );
+    return isVendorListing;
   }
 
   /// "Buy" / "Contact" tap on a listing (card, or the detail screen's

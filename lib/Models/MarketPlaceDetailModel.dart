@@ -1,4 +1,5 @@
 import 'package:mommilk_user/Utils/Money.dart';
+import 'package:mommilk_user/Models/CartModel.dart';
 import 'package:get/get.dart';
 
 class MarketplaceDetailsModel {
@@ -30,6 +31,9 @@ class MarketplaceDetailsModel {
   final String currencySymbol;
   final String currencyCode;
 
+  /// Vendor (shop) listings are bought through the cart, not by chat.
+  final bool isVendor;
+
   MarketplaceDetailsModel({
     required this.id,
     required this.userId,
@@ -56,6 +60,7 @@ class MarketplaceDetailsModel {
     required this.savedBy,
     this.currencySymbol = '\$',
     this.currencyCode = 'INR',
+    this.isVendor = false,
   });
 
   /// Discount % from originPrice
@@ -108,6 +113,70 @@ class MarketplaceDetailsModel {
       savedBy: json["savedBy"] ?? [],
       currencySymbol: json["currency"]?["symbol"] ?? AppCurrency.symbol,
       currencyCode: json["currency"]?["code"] ?? 'INR',
+      isVendor: (json["isFromVendor"] ?? json["isVendor"]) == true,
+    );
+  }
+
+  /// Prices may arrive as 200 or 200.0 (or a numeric string).
+  static int? _toInt(dynamic v) {
+    if (v is num) return v.round();
+    if (v is String) return num.tryParse(v)?.round();
+    return null;
+  }
+
+  static String _currencyCode(dynamic c) {
+    if (c is Map && c['code'] != null) return '${c['code']}';
+    return c is String && c.length == 3 ? c.toUpperCase() : 'INR';
+  }
+
+  /// Builds the detail model from `GET /ecom/products/{id}` (shop products).
+  factory MarketplaceDetailsModel.fromEcomProduct(Map<String, dynamic> json) {
+    final vendor = json["vendor"] is Map
+        ? Map<String, dynamic>.from(json["vendor"])
+        : <String, dynamic>{};
+    final category = json["category"] is Map ? json["category"]["name"] : null;
+    final price = json["displayPrice"] ?? json["basePrice"];
+    final created =
+        DateTime.tryParse("${json["createdAt"] ?? ""}") ?? DateTime.now();
+
+    final images =
+        (json["images"] as List? ?? [])
+            .whereType<Map>()
+            .map((e) => MarketplaceImage.fromJson(Map<String, dynamic>.from(e)))
+            .toList()
+          ..sort((a, b) {
+            if (a.isPrimary != b.isPrimary) return a.isPrimary ? -1 : 1;
+            return a.sortOrder.compareTo(b.sortOrder);
+          });
+
+    return MarketplaceDetailsModel(
+      id: json["id"] ?? 0,
+      userId: json["vendorId"] ?? 0,
+      title: json["name"] ?? "",
+      description: json["description"] ?? "",
+      price: price is num ? price.toDouble() : double.tryParse("$price") ?? 0.0,
+      category: category ?? "",
+      // Shop products have no condition; they are sold new.
+      condition: "NEW",
+      zipcode: json["zipcode"] ?? "",
+      placeName: "",
+      status: json["isActive"] == false ? "INACTIVE" : "ACTIVE",
+      createdAt: created,
+      updatedAt: DateTime.tryParse("${json["updatedAt"] ?? ""}") ?? created,
+      brand: json["brand"] as String?,
+      currencySymbol: backendCurrencySymbol(
+        json["currency"] ?? json["currencyCode"] ?? vendor["currency"],
+      ),
+      currencyCode: _currencyCode(json["currency"] ?? json["currencyCode"]),
+      user: MarketplaceDetailsUser(
+        id: vendor["id"] ?? json["vendorId"] ?? 0,
+        name: vendor["storeName"] ?? "",
+        zipcode: vendor["zipcode"] ?? "",
+      ),
+      images: images,
+      count: MarketplaceCount(savedBy: 0),
+      savedBy: const [],
+      isVendor: true,
     );
   }
 }
