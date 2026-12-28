@@ -1,3 +1,4 @@
+import 'package:mommilk_user/Utils/Money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -179,7 +180,8 @@ class _SearchdonarscreenState extends State<Searchdonarscreen> {
               flex: 2,
               child: TextField(
                 controller: controller.zipSearchText,
-                keyboardType: TextInputType.text,
+                keyboardType: AppRegion.zipKeyboard,
+                inputFormatters: AppRegion.zipFormatters,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) {
                   FocusScope.of(context).unfocus();

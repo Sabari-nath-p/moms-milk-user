@@ -17,6 +17,7 @@ import 'package:mommilk_user/Screens/UpdateScreen/UpdateScreen.dart';
 import 'package:mommilk_user/Services/FCMService.dart';
 import 'package:mommilk_user/Utils/ApiService.dart';
 import 'package:mommilk_user/Utils/DeepLinkService.dart';
+import 'package:mommilk_user/Utils/KeyboardDismiss.dart';
 import 'package:mommilk_user/Utils/UpdateChecker.dart';
 import 'package:mommilk_user/Utils/translation.dart';
 import 'package:mommilk_user/firebase_options.dart';
@@ -119,6 +120,9 @@ class MomsMilkApp extends StatelessWidget {
             darkTheme: AppTheme.darkTheme,
             themeMode: ThemeMode.dark, // Force dark them,
             debugShowCheckedModeBanner: false,
+            navigatorObservers: [KeyboardDismissObserver()],
+            builder: (context, child) =>
+                KeyboardDismissOnTap(child: child ?? const SizedBox.shrink()),
             translations: AppTranslations(),
 
             locale: Locale('en'), // default language

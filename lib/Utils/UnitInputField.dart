@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mommilk_user/Utils/Money.dart';
 
 // A simple class to hold unit information.
 class Unit {
@@ -48,8 +49,15 @@ class _UnitInputFieldState extends State<UnitInputField> {
       _units = widget.inputUnitList!;
     }
 
-    // 2️⃣ Now safely pick the first item
+    // 2️⃣ Pick the default: ounces for US users, millilitres for others
+    //    (only when this field offers both). Otherwise the first unit.
     _selectedUnit = _units.first;
+    final hasOzMl =
+        _units.any((u) => u.name == 'oz') && _units.any((u) => u.name == 'ml');
+    if (hasOzMl) {
+      final want = AppRegion.usesOunces ? 'oz' : 'ml';
+      _selectedUnit = _units.firstWhere((u) => u.name == want);
+    }
 
     // 3️⃣ Sync initial display from ML controller
     if (widget.controller.text.isNotEmpty) {
@@ -109,17 +117,39 @@ class _UnitInputFieldState extends State<UnitInputField> {
         labelText: widget.title,
         prefixIcon: widget.icon,
 
-        suffixIcon: DropdownButtonHideUnderline(
-          child: DropdownButton<Unit>(
-            value: _selectedUnit,
-            onChanged: _onUnitChanged,
-            icon: Icon(Icons.arrow_drop_down_rounded, color: Colors.black),
-            items: _units.map((unit) {
-              return DropdownMenuItem<Unit>(
-                value: unit,
-                child: Text(unit.name, style: TextStyle(fontSize: 16.sp)),
-              );
-            }).toList(),
+        // Opens right under the field (a plain DropdownButton opened its
+        // menu over the field and could jump to the top of the screen).
+        suffixIcon: PopupMenuButton<Unit>(
+          position: PopupMenuPosition.under,
+          offset: const Offset(0, 4),
+          initialValue: _selectedUnit,
+          onSelected: _onUnitChanged,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12.r),
+          ),
+          itemBuilder: (_) => _units
+              .map(
+                (u) => PopupMenuItem<Unit>(
+                  value: u,
+                  child: Text(u.name, style: TextStyle(fontSize: 15.sp)),
+                ),
+              )
+              .toList(),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12.w),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _selectedUnit.name,
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Icon(Icons.arrow_drop_down_rounded, color: Colors.black),
+              ],
+            ),
           ),
         ),
 

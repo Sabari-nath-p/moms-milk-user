@@ -1,3 +1,4 @@
+import 'package:mommilk_user/Utils/Money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -162,12 +163,10 @@ class _SearchBuyerScreenState extends State<SearchBuyerScreen> {
               flex: 2,
               child: TextField(
                 controller: controller.zipSearchText,
-                keyboardType: TextInputType.text,
+                keyboardType: AppRegion.zipKeyboard,
                 textInputAction: TextInputAction.done,
-                // FIX #2529: Only allow alphanumeric, spaces and hyphens — no special characters
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9\s\-]')),
-                ],
+                // Country-wise format and length (digits only where the country uses digits)
+                inputFormatters: AppRegion.zipFormatters,
                 onSubmitted: (_) {
                   FocusScope.of(context).unfocus();
                   controller.searchBuyers();

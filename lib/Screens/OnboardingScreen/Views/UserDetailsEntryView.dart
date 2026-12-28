@@ -234,15 +234,7 @@ class UserDetailsStep extends StatelessWidget {
                           true)
                       ? 'Zip Code *'.tr
                       : 'Zip Code (optional)'.tr,
-                  hintText:
-                      Country.byIso(
-                            controller.selectedCountryIso,
-                          )?.zipRule.example.isNotEmpty ==
-                          true
-                      ? Country.byIso(
-                          controller.selectedCountryIso,
-                        )!.zipRule.example
-                      : 'Enter your zip code'.tr,
+                  hintText: 'Enter your zip code'.tr,
                   prefixIcon: Icon(Icons.location_on_outlined),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12.r),

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mommilk_user/Screens/AuthenticationScreen/Controller/AuthController.dart';
 import 'package:mommilk_user/Utils/Countries.dart';
@@ -60,4 +61,36 @@ class AppCurrency {
 
   /// Replaces a hardcoded "$" in a (translated) sentence with the symbol.
   static String localize(String text) => text.replaceAll('\$', symbol);
+}
+
+/// Things that depend on the country the user signed up with.
+class AppRegion {
+  static Country? get country {
+    try {
+      return Country.fromPhone(user.phone);
+    } catch (_) {
+      return null; // `user` is not set yet
+    }
+  }
+
+  /// US users see ounces first; everyone else millilitres.
+  static bool get usesOunces => country?.iso == 'US';
+
+  static ZipRule? get zipRule => country?.zipRule;
+
+  /// Keyboard for a zip code field of the user's country.
+  static TextInputType get zipKeyboard =>
+      (zipRule?.numeric ?? false) ? TextInputType.number : TextInputType.text;
+
+  /// Limits what can be typed in a zip code field to the user's country format.
+  static List<TextInputFormatter> get zipFormatters {
+    final rule = zipRule;
+    final numeric = rule?.numeric ?? false;
+    return [
+      numeric
+          ? FilteringTextInputFormatter.digitsOnly
+          : FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9\s\-]')),
+      LengthLimitingTextInputFormatter(rule?.maxLength ?? 10),
+    ];
+  }
 }
