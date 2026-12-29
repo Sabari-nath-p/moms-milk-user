@@ -85,7 +85,9 @@ class Chatcontroller extends GetxController with WidgetsBindingObserver {
 
     // CRITICAL: Refresh data because we might have missed events while in background
     loadAllSessions();
-    if (sessionID != 0) {
+    // Only refresh while a chat is open: sessionID is 0 before the first chat
+    // and -1 after ChatScreen is closed.
+    if (sessionID > 0) {
       loadUserFullMessage(sID: sessionID);
     }
   }

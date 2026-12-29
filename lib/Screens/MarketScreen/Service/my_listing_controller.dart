@@ -310,33 +310,14 @@ class MyListingsController extends GetxController {
         .toList();
 
     if (validImages.isEmpty) {
-      // Show error snackbar — do NOT proceed
-      Get.snackbar(
-        'Image Required',
-        'Please add at least one photo before saving.',
-        backgroundColor: const Color(0xFFE8453C),
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-        duration: const Duration(seconds: 3),
-        margin: const EdgeInsets.all(12),
-        borderRadius: 10,
-        icon: const Icon(
-          Icons.image_not_supported_outlined,
-          color: Colors.white,
-        ),
-      );
+      // Show error toast — do NOT proceed
+      Fluttertoast.showToast(msg: 'Please add at least one photo before saving.');
       return; // STOP — do not call API
     }
 
     // Validate other required fields
     if (titleController.text.trim().isEmpty) {
-      Get.snackbar(
-        'Error',
-        'Item name is required.',
-        backgroundColor: const Color(0xFFE8453C),
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      Fluttertoast.showToast(msg: 'Item name is required.');
       return;
     }
     // Donation milk listings skip price validation — backend forces price
@@ -344,56 +325,26 @@ class MyListingsController extends GetxController {
     if (!(isMilk && isDonation) &&
         (priceController.text.trim().isEmpty ||
             parseMoney(priceController.text) == null)) {
-      Get.snackbar(
-        'Error',
-        'Enter a valid price.',
-        backgroundColor: const Color(0xFFE8453C),
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      Fluttertoast.showToast(msg: 'Enter a valid price.');
       return;
     }
     if (descriptionController.text.trim().isEmpty) {
-      Get.snackbar(
-        'Error',
-        'Description is required.',
-        backgroundColor: const Color(0xFFE8453C),
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      Fluttertoast.showToast(msg: 'Description is required.');
       return;
     }
     if (zipcodeController.text.trim().isEmpty) {
-      Get.snackbar(
-        'Error',
-        'Zipcode is required.',
-        backgroundColor: const Color(0xFFE8453C),
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      Fluttertoast.showToast(msg: 'Zipcode is required.');
       return;
     }
     // Milk listings send only "zipcode" — no separate place name field.
     if (!isMilk && placeController.text.trim().isEmpty) {
-      Get.snackbar(
-        'Error',
-        'Place name is required.',
-        backgroundColor: const Color(0xFFE8453C),
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      Fluttertoast.showToast(msg: 'Place name is required.');
       return;
     }
     if (isMilk &&
         (quantityController.text.trim().isEmpty ||
             int.tryParse(quantityController.text.trim()) == null)) {
-      Get.snackbar(
-        'Error',
-        'Enter a valid quantity (ml).',
-        backgroundColor: const Color(0xFFE8453C),
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      Fluttertoast.showToast(msg: 'Enter a valid quantity (ml).');
       return;
     }
 

@@ -9,6 +9,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import 'package:mommilk_user/Screens/MarketScreen/Service/add_marketcontroller.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:mommilk_user/Utils/ImageUploadSize.dart';
 
 const Color _kRed = Color(0xFFE8453C);
 const Color _kRedLight = Color(0xFFFFE5E3);
@@ -149,13 +151,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
   // Design matches screenshot 4: single tap box → bottom sheet → pick source.
   void _showPhotoSourceSheet() {
     if (controller.selectedImages.length >= _kMaxPhotos) {
-      Get.snackbar(
-        'Limit Reached',
-        'Only up to $_kMaxPhotos photos can be added.',
-        backgroundColor: _kRed,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      Fluttertoast.showToast(msg: 'Only up to $_kMaxPhotos photos can be added.');
       return;
     }
 
@@ -282,29 +278,19 @@ class _AddItemScreenState extends State<AddItemScreen> {
   Future<void> _pickFromCamera() async {
     final current = controller.selectedImages.length;
     if (current >= _kMaxPhotos) {
-      Get.snackbar(
-        'Limit Reached',
-        'Only up to $_kMaxPhotos photos can be added.',
-        backgroundColor: _kRed,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      Fluttertoast.showToast(msg: 'Only up to $_kMaxPhotos photos can be added.');
       return;
     }
     final picked = await ImagePicker().pickImage(
       source: ImageSource.camera,
-      imageQuality: 60,
+      maxWidth: kUploadImageMaxSide,
+      maxHeight: kUploadImageMaxSide,
+      imageQuality: kUploadImageQuality,
     );
     if (picked == null) return;
     // Recheck after picking — user may have been at limit-1
     if (controller.selectedImages.length >= _kMaxPhotos) {
-      Get.snackbar(
-        'Limit Reached',
-        'Only up to $_kMaxPhotos photos can be added.',
-        backgroundColor: _kRed,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      Fluttertoast.showToast(msg: 'Only up to $_kMaxPhotos photos can be added.');
       return;
     }
     final file = File(picked.path);
@@ -315,30 +301,21 @@ class _AddItemScreenState extends State<AddItemScreen> {
   Future<void> _pickFromGallery() async {
     final currentCount = controller.selectedImages.length;
     if (currentCount >= _kMaxPhotos) {
-      Get.snackbar(
-        'Limit Reached',
-        'Only up to $_kMaxPhotos photos can be added.',
-        backgroundColor: _kRed,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      Fluttertoast.showToast(msg: 'Only up to $_kMaxPhotos photos can be added.');
       return;
     }
     final remaining = _kMaxPhotos - currentCount;
-    final picked = await ImagePicker().pickMultiImage(imageQuality: 60);
+    final picked = await ImagePicker().pickMultiImage(
+      maxWidth: kUploadImageMaxSide,
+      maxHeight: kUploadImageMaxSide,
+      imageQuality: kUploadImageQuality,
+    );
     if (picked.isEmpty) return;
 
     // Hard-cap: only take what fits
     final allowed = picked.take(remaining).toList();
     if (picked.length > remaining) {
-      Get.snackbar(
-        'Too Many Photos',
-        'Only $remaining more photo${remaining == 1 ? '' : 's'} allowed. First $remaining selected.',
-        backgroundColor: _kRed,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-        duration: Duration(seconds: 3),
-      );
+      Fluttertoast.showToast(msg: 'Only $remaining more photo${remaining == 1 ? '' : 's'} allowed. First $remaining selected.');
     }
     final files = allowed.map((e) => File(e.path)).toList();
     controller.setSelectedImages([...controller.selectedImages, ...files]);
@@ -489,13 +466,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
     }
   }
 
-  void _snack(String msg) => Get.snackbar(
-    'Error',
-    msg,
-    backgroundColor: _kRed,
-    colorText: Colors.white,
-    snackPosition: SnackPosition.BOTTOM,
-  );
+  void _snack(String msg) => Fluttertoast.showToast(msg: msg);
 
   void _next() {
     if (!_validateStep()) return;

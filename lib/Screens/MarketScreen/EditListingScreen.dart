@@ -7,6 +7,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mommilk_user/Screens/MarketScreen/Service/my_listing_controller.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:mommilk_user/Utils/ImageUploadSize.dart';
 
 class EditListingScreen extends StatefulWidget {
   final int listingId;
@@ -116,7 +118,9 @@ class _EditListingScreenState extends State<EditListingScreen> {
                   Navigator.pop(context);
                   final picked = await ImagePicker().pickImage(
                     source: ImageSource.camera,
-                    imageQuality: 80,
+                    maxWidth: kUploadImageMaxSide,
+                    maxHeight: kUploadImageMaxSide,
+                    imageQuality: kUploadImageQuality,
                   );
                   if (picked != null) {
                     await controller.uploadEditImages([File(picked.path)]);
@@ -158,7 +162,9 @@ class _EditListingScreenState extends State<EditListingScreen> {
                 onTap: () async {
                   Navigator.pop(context);
                   final picked = await ImagePicker().pickMultiImage(
-                    imageQuality: 80,
+                    maxWidth: kUploadImageMaxSide,
+                    maxHeight: kUploadImageMaxSide,
+                    imageQuality: kUploadImageQuality,
                   );
                   if (picked.isNotEmpty) {
                     await controller.uploadEditImages(
@@ -451,16 +457,7 @@ class _EditListingScreenState extends State<EditListingScreen> {
                             : GestureDetector(
                                 onTap: () {
                                   // Absorb tap so parent GestureDetector (pickImages) is NOT triggered
-                                  Get.snackbar(
-                                    'Cannot Remove'.tr,
-                                    'At least 1 photo is required.'.tr,
-                                    backgroundColor: const Color(0xFFE8453C),
-                                    colorText: Colors.white,
-                                    snackPosition: SnackPosition.BOTTOM,
-                                    duration: const Duration(seconds: 2),
-                                    margin: EdgeInsets.all(12.w),
-                                    borderRadius: 10.r,
-                                  );
+                                  Fluttertoast.showToast(msg: 'At least 1 photo is required.'.tr);
                                 },
                                 child: Container(
                                   padding: EdgeInsets.all(6.w),

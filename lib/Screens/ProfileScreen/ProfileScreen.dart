@@ -18,6 +18,7 @@ import 'package:mommilk_user/Utils/ApiService.dart';
 import 'package:mommilk_user/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:mommilk_user/Utils/ImageUploadSize.dart';
 
 class ProfileScreen extends StatelessWidget {
   ProfileScreen({super.key});
@@ -492,7 +493,9 @@ Widget _buildUserCard(BuildContext context) {
 
     final picked = await ImagePicker().pickImage(
       source: source,
-      imageQuality: 60,
+      maxWidth: kUploadImageMaxSide,
+      maxHeight: kUploadImageMaxSide,
+      imageQuality: kUploadImageQuality,
     );
     if (picked == null) return;
 
