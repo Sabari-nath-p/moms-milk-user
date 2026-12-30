@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
+import 'package:mommilk_user/Services/ChatNotificationRouter.dart';
+import 'package:mommilk_user/Utils/ApiService.dart';
 
 class FCMService {
   static final FirebaseMessaging _firebaseMessaging =
@@ -18,6 +20,9 @@ class FCMService {
     try {
       // Request permission for notifications
       await _requestPermission();
+
+      // Shows chat notifications while the app is open, and handles their taps
+      await ChatNotificationRouter.initialize();
 
       // Get the FCM token
       _fcmToken = await _firebaseMessaging.getToken();
@@ -38,7 +43,6 @@ class FCMService {
         if (kDebugMode) {
           print('FCM Token refreshed: $token');
         }
-        // TODO: Send the new token to your server
         _sendTokenToServer(token);
       });
 
@@ -92,11 +96,13 @@ class FCMService {
   }
 
   // Handle foreground messages
-  static void _handleForegroundMessage(RemoteMessage message) {
+  static Future<void> _handleForegroundMessage(RemoteMessage message) async {
     if (kDebugMode) {
       print('Got a message whilst in the foreground!'.tr);
       print('Message data: ${message.data}');
     }
+
+    if (await ChatNotificationRouter.showForeground(message)) return;
 
     if (message.notification != null) {
       if (kDebugMode) {
@@ -130,6 +136,12 @@ class FCMService {
 
   // Handle notification navigation
   static void _handleNotificationNavigation(RemoteMessage message) {
+    // Chat messages open their conversation.
+    ChatNotificationRouter.handleTap(
+      message.data,
+      messageId: message.messageId,
+    );
+
     // Extract navigation data from message
     final String? type = message.data['type'];
     final String? screen = message.data['screen'];
@@ -161,22 +173,17 @@ class FCMService {
 
   // Send token to server
   static Future<void> _sendTokenToServer(String token) async {
-    try {
-      // TODO: Implement your API call to send token to server
-      if (kDebugMode) {
-        print('Sending token to server: $token');
-      }
-
-      // Example API call:
-      // await ApiService.post('/user/fcm-token', {
-      //   'token': token,
-      //   'platform': Platform.isIOS ? 'ios' : 'android',
-      // });
-    } catch (e) {
-      if (kDebugMode) {
-        print('Error sending token to server: $e');
-      }
-    }
+    // Logged out: the token is uploaded at the next login instead.
+    if (await ApiService.getAuthToken() == null) return;
+    await ApiService.request(
+      endpoint: '/auth/fcm-token',
+      method: Api.PATCH,
+      body: {'fcmToken': token},
+      // A background upload must never interrupt the user.
+      onUnauthenticated: () {},
+      onServerError: (_, __) {},
+      onError: (_) {},
+    );
   }
 
   // Subscribe to topic

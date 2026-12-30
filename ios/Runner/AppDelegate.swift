@@ -42,36 +42,8 @@ import UserNotifications
     Messaging.messaging().apnsToken = deviceToken
   }
   
-  // Handle notification tap when app is in background/terminated
-  override func userNotificationCenter(_ center: UNUserNotificationCenter,
-                              didReceive response: UNNotificationResponse,
-                              withCompletionHandler completionHandler: @escaping () -> Void) {
-    let userInfo = response.notification.request.content.userInfo
-    
-    // Handle the notification tap
-    print("Notification tapped with user info: \(userInfo)")
-    
-    completionHandler()
-  }
-  
-  // Handle notification when app is in foreground
-  override func userNotificationCenter(_ center: UNUserNotificationCenter,
-                              willPresent notification: UNNotification,
-                              withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-    let userInfo = notification.request.content.userInfo
-    
-    // Print message ID
-    if let messageID = userInfo["gcm.message_id"] {
-      print("Message ID: \(messageID)")
-    }
-    
-    // Show notification even when app is in foreground
-    if #available(iOS 14.0, *) {
-      completionHandler([[.banner, .badge, .sound]])
-    } else {
-      completionHandler([[.alert, .badge, .sound]])
-    }
-  }
+  // Notification taps and foreground delivery are deliberately not overridden:
+  // FlutterAppDelegate forwards them to the firebase_messaging plugin.
 }
 
 // MARK: - MessagingDelegate

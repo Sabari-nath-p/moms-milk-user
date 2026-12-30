@@ -4,6 +4,13 @@ class AppTranslations extends Translations {
   @override
   Map<String, Map<String, String>> get keys => {
     'es': {
+      "No internet connection": "Sin conexión a internet",
+      "Please check your Wi-Fi or mobile data. We will reconnect you automatically.":
+          "Revisa tu Wi-Fi o tus datos móviles. Te reconectaremos automáticamente.",
+      "Still no connection": "Aún sin conexión",
+      "Could not open this chat": "No se pudo abrir este chat",
+      "Could not load messages": "No se pudieron cargar los mensajes",
+      "New message": "Nuevo mensaje",
       "SPECIAL OFFER": "OFERTA ESPECIAL",
       "NEW ARRIVALS": "NUEVOS PRODUCTOS",
       "COMMUNITY": "COMUNIDAD",

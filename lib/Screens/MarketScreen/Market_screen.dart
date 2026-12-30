@@ -11,7 +11,6 @@ import 'package:mommilk_user/Screens/MarketScreen/market_animations.dart';
 import 'package:mommilk_user/Screens/MarketScreen/market_card_parts.dart';
 import 'package:mommilk_user/Screens/MarketScreen/MyListingScreen.dart';
 import 'package:mommilk_user/Screens/MarketScreen/ProductDetailScreen.dart';
-import 'package:mommilk_user/Screens/MarketScreen/SellerProfileScreen.dart';
 import 'package:mommilk_user/Screens/MarketScreen/Service/market_controller.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -50,7 +49,6 @@ class _MarketScreenState extends State<MarketScreen> {
   double _maxDistance = 50;
   bool _distanceFilterActive = false;
   String _sortBy = '';
-  bool _isGridView = true; // toggle grid/list view
   final TextEditingController searchController = TextEditingController();
   final PageController _bannerCtrl = PageController();
   int _bannerIndex = 0;
@@ -186,23 +184,6 @@ class _MarketScreenState extends State<MarketScreen> {
     );
   }
 
-  Color _condColor(String c) {
-    switch (c) {
-      case 'NEW':
-      case 'LIKE_NEW':
-      case 'EXCELLENT':
-        return Color(0xFF16A34A);
-      case 'GOOD':
-        return Color(0xFFF59E0B);
-      case 'FAIR':
-        return Color(0xFFF97316);
-      case 'POOR':
-        return Color(0xFFDC2626);
-      default:
-        return Color(0xFF6B7280);
-    }
-  }
-
   String _condLabel(String c) {
     switch (c) {
       case 'LIKE_NEW':
@@ -299,7 +280,7 @@ class _MarketScreenState extends State<MarketScreen> {
                       ),
                     ),
                   )
-                else if (_isGridView)
+                else
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 0),
                     sliver: SliverGrid(
@@ -317,19 +298,6 @@ class _MarketScreenState extends State<MarketScreen> {
                         crossAxisSpacing: 12.w,
                         mainAxisSpacing: 18.h,
                         mainAxisExtent: 205.h,
-                      ),
-                    ),
-                  )
-                else
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 0),
-                    sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (_, i) => Padding(
-                          padding: EdgeInsets.only(bottom: 10.h),
-                          child: _listCard(controller.listings[i]),
-                        ),
-                        childCount: controller.listings.length,
                       ),
                     ),
                   ),
@@ -976,27 +944,6 @@ class _MarketScreenState extends State<MarketScreen> {
     ),
   );
 
-  Widget _viewToggle(IconData icon, bool grid) {
-    final active = _isGridView == grid;
-    return GestureDetector(
-      onTap: () => setState(() => _isGridView = grid),
-      child: Container(
-        width: 32.w,
-        height: 32.h,
-        margin: EdgeInsets.only(right: 6.w),
-        decoration: BoxDecoration(
-          color: active ? _red.withOpacity(0.10) : Colors.transparent,
-          borderRadius: BorderRadius.circular(7.r),
-        ),
-        child: Icon(
-          icon,
-          size: 18.sp,
-          color: active ? _red : Colors.grey.shade500,
-        ),
-      ),
-    );
-  }
-
   Widget _bannerCarousel() {
     final banners = controller.banners;
     return Padding(
@@ -1179,9 +1126,6 @@ class _MarketScreenState extends State<MarketScreen> {
           ),
         ),
         Spacer(),
-        _viewToggle(Icons.grid_view_rounded, true),
-        _viewToggle(Icons.view_list_rounded, false),
-        SizedBox(width: 6.w),
 
         // ── Sort dropdown ───────────────────────────────────────────────────
         GestureDetector(
@@ -1513,298 +1457,4 @@ class _MarketScreenState extends State<MarketScreen> {
 
   Widget _priceTab(String price, {bool muted = false}) =>
       PriceTab(price: price, muted: muted, background: _pageBg);
-
-  // ── LIST VIEW CARD ─────────────────────────────────────────────────────────
-  Widget _listCard(MarketplaceListing p) {
-    final img = p.images.isNotEmpty ? p.images.first.url : '';
-    final condColor = _condColor(p.condition);
-    final condLabel = _condLabel(p.condition);
-    final double? origPrice = p.originPrice;
-    final int? discPct = p.discountPercent;
-
-    return GestureDetector(
-      onTap: () => Get.to(
-        () => ProductDetailsScreen(
-          listingId: p.id,
-          distanceKm: p.distanceKm,
-          isVendor: p.isVendor,
-        ),
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14.r),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.06),
-              blurRadius: 8,
-              offset: Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            // Image — FIX 2: no fullscreen dialog on card
-            ClipRRect(
-              borderRadius: BorderRadius.horizontal(
-                left: Radius.circular(14.r),
-              ),
-              child: SizedBox(
-                width: 110.w,
-                height: 110.h,
-                child: img.isNotEmpty
-                    ? Image.network(
-                        img,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => _placeholder(),
-                      )
-                    : _placeholder(),
-              ),
-            ),
-            // Details
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(10.w, 8.h, 10.w, 8.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      p.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.black,
-                      ),
-                    ),
-                    SizedBox(height: 4.h),
-                    Row(
-                      children: [
-                        Text(
-                          '${p.currencySymbol}${formatMoney(p.price)}',
-                          style: TextStyle(
-                            color: _red,
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        SizedBox(width: 5.w),
-                        if (origPrice != null)
-                          Text(
-                            '${p.currencySymbol}${formatMoney(origPrice)}',
-                            style: TextStyle(
-                              color: Colors.grey.shade400,
-                              fontSize: 11.sp,
-                              decoration: TextDecoration.lineThrough,
-                              decorationColor: Colors.grey.shade400,
-                            ),
-                          ),
-                        SizedBox(width: 4.w),
-                        if (discPct != null)
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 5.w,
-                              vertical: 2.h,),
-                            decoration: BoxDecoration(
-                              color: Color(0xFFDCFCE7),
-                              borderRadius: BorderRadius.circular(4.r),
-                            ),
-                            child: Text(
-                              '$discPct% OFF',
-                              style: TextStyle(
-                                color: Color(0xFF16A34A),
-                                fontSize: 9.sp,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    SizedBox(height: 4.h),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 6.w,
-                        vertical: 2.h,),
-                      decoration: BoxDecoration(
-                        color: condColor.withOpacity(0.10),
-                        borderRadius: BorderRadius.circular(4.r),
-                        border: Border.all(
-                          color: condColor.withOpacity(0.4),
-                          width: 0.8.w,
-                        ),
-                      ),
-                      child: Text(
-                        condLabel,
-                        style: TextStyle(
-                          color: condColor,
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 4.h),
-                    Row(
-                      children: [
-                        Icon(Icons.location_on, size: 11.sp, color: _red),
-                        SizedBox(width: 2.w),
-                        Flexible(
-                          child: Text(
-                            p.placeName.isNotEmpty ? p.placeName : '—',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10.sp,
-                              color: Colors.grey.shade600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 4.h),
-                    // Seller name — tap opens their public profile (same
-                    // pattern as the grid card above).
-                    GestureDetector(
-                      onTap: () =>
-                          Get.to(() => SellerProfileScreen(userId: p.userId)),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 9.r,
-                            backgroundColor: _red.withOpacity(0.15),
-                            child: Text(
-                              p.user.name.isNotEmpty
-                                  ? p.user.name[0].toUpperCase()
-                                  : 'U',
-                              style: TextStyle(
-                                fontSize: 8.sp,
-                                fontWeight: FontWeight.w700,
-                                color: _red,
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 4.w),
-                          Flexible(
-                            child: Text(
-                              p.user.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 10.sp,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.black87,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 6.h),
-                    Container(
-                      height: 30.h,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(7.r),
-                        border: Border.all(color: _red.withOpacity(0.4)),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () => controller.initiatePurchaseChat(
-                                listingId: p.id,
-                                sellerId: p.userId,
-                                sellerName: p.user.name,
-                              ),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: _red.withOpacity(0.08),
-                                  borderRadius: BorderRadius.horizontal(
-                                    left: Radius.circular(6.r),
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.chat_bubble_outline,
-                                      size: 11.sp,
-                                      color: _red,
-                                    ),
-                                    SizedBox(width: 3.w),
-                                    Text(
-                                      'Chat'.tr,
-                                      style: TextStyle(
-                                        fontSize: 11.sp,
-                                        color: _red,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          Container(
-                            width: 1.w,
-                            height: 18.h,
-                            color: _red.withOpacity(0.3),
-                          ),
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () => Get.to(
-                                () => ProductDetailsScreen(
-                                  listingId: p.id,
-                                  distanceKm: p.distanceKm,
-                                  isVendor: p.isVendor,
-                                ),
-                              ),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: _red.withOpacity(0.08),
-                                  borderRadius: BorderRadius.horizontal(
-                                    right: Radius.circular(6.r),
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.remove_red_eye_outlined,
-                                      size: 11.sp,
-                                      color: _red,
-                                    ),
-                                    SizedBox(width: 3.w),
-                                    Text(
-                                      'View'.tr,
-                                      style: TextStyle(
-                                        fontSize: 11.sp,
-                                        color: _red,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
-
-Widget _placeholder() => Container(
-  color: Color(0xFFF0F0F0),
-  child: Center(
-    child: Icon(Icons.image_outlined, size: 30.sp, color: Colors.grey.shade400),
-  ),
-);

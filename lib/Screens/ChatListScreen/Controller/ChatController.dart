@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:mommilk_user/Screens/AuthenticationScreen/Controller/AuthController.dart';
 
@@ -112,7 +113,9 @@ class Chatcontroller extends GetxController with WidgetsBindingObserver {
     socket.onConnect((_) {
       log('✅ Connected to chat socket', name: 'ChatController');
 
-     
+      // Receipts and messages sent while disconnected are not replayed here.
+      loadAllSessions();
+      _refreshOpenChat();
     });
 
     socket.onDisconnect((reason) {
@@ -141,15 +144,17 @@ class Chatcontroller extends GetxController with WidgetsBindingObserver {
     });
 
     socket.on('messagesDelivered', (data) {
-      // Handle delivered status
+      // The payload is not confirmed yet, so no field is read from it: the
+      // open chat is reloaded and its isDelivered values come from the server.
+      log('messagesDelivered -- > $data', name: 'ChatController');
+      _refreshOpenChat();
     });
 
     socket.on('newMessageSent', (data) {
       log("new Message sent -- > {${data}}");
       final message = ChatMessage.fromJson(Map<String, dynamic>.from(data));
 
-      if (message.sessionId == sessionID) {
-        messageList.add(message);
+      if (_addMessage(message)) {
         _scrollToBottom();
       }
       update();
@@ -165,22 +170,15 @@ class Chatcontroller extends GetxController with WidgetsBindingObserver {
       log("new Message get -- > {${data}}");
       final message = ChatMessage.fromJson(Map<String, dynamic>.from(data));
 
-      if (message.sessionId == sessionID) {
-        messageList.add(message);
+      _markDelivered([message]);
 
-        // Access user safely
-        if (user != null && message.senderId != user.id) {
-          socket.emit('markAsRead', {
-            'messageIds': [message.id],
-          });
+      if (_addMessage(message)) {
+        if (message.senderId != user.id) {
           _scrollToBottom();
         }
         update();
+        markAllAsRead();
       }
-
-      socket.emit('markAsDelivered', {
-        'messageIds': [message.id],
-      });
 
       if (data["session"] != null) {
         final session = ChatSession.fromJson(
@@ -189,6 +187,42 @@ class Chatcontroller extends GetxController with WidgetsBindingObserver {
         updateSessionLastMessages(session);
       }
     });
+  }
+
+  /// Adds a live message to the open chat. False if it belongs to another chat
+  /// or is already listed.
+  bool _addMessage(ChatMessage message) {
+    if (message.sessionId != sessionID ||
+        messageList.any((m) => m.id == message.id)) {
+      return false;
+    }
+    messageList.add(message);
+    return true;
+  }
+
+  /// Tells the sender that these incoming messages reached this phone.
+  void _markDelivered(Iterable<ChatMessage> messages) {
+    final ids = [
+      for (final m in messages)
+        if (m.senderId != user.id && !m.isDelivered) m.id,
+    ];
+    if (ids.isNotEmpty) {
+      socket.emit('markAsDelivered', {'messageIds': ids});
+    }
+  }
+
+  /// True only while the open conversation can actually be seen.
+  bool get _chatVisible {
+    final state = WidgetsBinding.instance.lifecycleState;
+    return sessionID > 0 &&
+        (ChatScreen.openRoute?.isCurrent ?? false) &&
+        (state == null || state == AppLifecycleState.resumed);
+  }
+
+  void _refreshOpenChat() {
+    if (sessionID > 0) {
+      loadUserFullMessage(sID: sessionID, quiet: true);
+    }
   }
 
   void _scrollToBottom() {
@@ -221,16 +255,22 @@ class Chatcontroller extends GetxController with WidgetsBindingObserver {
     if (index != -1) {
       chatSessionList.removeAt(index);
     }
+    // The server may have counted before hearing that these were read.
+    if (session.id == sessionID && _chatVisible) {
+      session.unreadCount = 0;
+    }
     chatSessionList.insert(0, session);
     updateUnreadMessage();
   }
 
   void markAllAsRead() {
+    // Never while the app is in the background or the chat is not on screen.
+    if (!_chatVisible || messageList.isEmpty) return;
+
     final List<int> messageIds = [];
-    if (user == null) return; // Guard clause
 
     for (var msg in messageList) {
-      if (!msg.isRead && msg.senderId != user.id) {
+      if (msg.sessionId == sessionID && !msg.isRead && msg.senderId != user.id) {
         msg.isRead = true;
         messageIds.add(msg.id);
       }
@@ -260,7 +300,9 @@ class Chatcontroller extends GetxController with WidgetsBindingObserver {
     for (var session in chatSessionList) {
       if (session.lastMessage?.id == id) {
         session.lastMessage!.isRead = true;
-        if (session.unreadCount > 0) {
+        // A receipt for my own message does not change what I have to read.
+        if (session.lastMessage!.senderId != user.id &&
+            session.unreadCount > 0) {
           session.unreadCount -= 1;
         }
         break;
@@ -283,6 +325,11 @@ class Chatcontroller extends GetxController with WidgetsBindingObserver {
   required bool isDonar,
   required userName,
 }) {
+  // Don't carry one person's messages or half-typed reply over to another.
+  if (userID != currentUser) {
+    messageList.clear();
+    messageText.clear();
+  }
   currentUser = userID;
   currentUserName = userName;
   this.isDonar = isDonar;
@@ -292,10 +339,7 @@ class Chatcontroller extends GetxController with WidgetsBindingObserver {
 
     loadUserFullMessage(sID: sessionID);
 
-    Get.to(
-      () => ChatScreen(),
-      transition: Transition.rightToLeft,
-    );
+    _showChatScreen();
   } else {
     ApiService.request(
       endpoint: "/chat/session/$userID",
@@ -305,34 +349,65 @@ class Chatcontroller extends GetxController with WidgetsBindingObserver {
 
         loadUserFullMessage(sID: sessionID);
 
-        Get.to(
-          () => ChatScreen(),
-          transition: Transition.rightToLeft,
-        );
+        _showChatScreen();
       },
       onError: (error) {},
     );
   }
 }
 
-  void loadUserFullMessage({required int sID}) {
+  /// Only one chat screen can exist, because they all share this controller.
+  /// If one is already open, go back to it and let it show the new chat.
+  void _showChatScreen() {
+    final route = ChatScreen.openRoute;
+    if (route != null && route.isActive) {
+      Get.until((r) => r == route);
+      update();
+    } else {
+      Get.to(() => ChatScreen(), transition: Transition.rightToLeft);
+    }
+  }
+
+  /// [quiet] is for background refreshes: no scrolling and no error toast.
+  void loadUserFullMessage({required int sID, bool quiet = false}) {
     ApiService.request(
       endpoint: "/chat/sessions/$sID/messages",
       method: Api.GET,
       onSuccess: (dataResponse) {
-        messageList.clear();
-        sessionID = sID;
-
-        for (var data in dataResponse.data["messages"]) {
-          messageList.add(ChatMessage.fromJson(data));
-        }
+        // The user has moved to another chat since this was requested.
+        if (sID != sessionID) return;
+        _mergeHistory([
+          for (var data in dataResponse.data["messages"])
+            ChatMessage.fromJson(data),
+        ]);
 
         update();
+        _markDelivered(messageList);
         markAllAsRead();
-        _scrollToBottom();
+        if (!quiet) _scrollToBottom();
       },
-      onError: (error) {},
+      onError: (error) {
+        if (!quiet) Fluttertoast.showToast(msg: 'Could not load messages'.tr);
+      },
     );
+  }
+
+  /// Replaces the list with the server's history without losing a message that
+  /// arrived during the request, or turning a read one back into unread.
+  void _mergeHistory(List<ChatMessage> history) {
+    final current = {
+      for (final m in messageList)
+        if (m.sessionId == sessionID) m.id: m,
+    };
+    for (final message in history) {
+      if (current.remove(message.id)?.isRead ?? false) {
+        message.isRead = true;
+      }
+    }
+    messageList
+      ..clear()
+      ..addAll(history)
+      ..addAll(current.values);
   }
 
   void loadAllSessions() {
@@ -342,8 +417,17 @@ class Chatcontroller extends GetxController with WidgetsBindingObserver {
       onSuccess: (dataResponse) {
         chatSessionList.clear();
         for (var data in dataResponse.data["sessions"]) {
-          chatSessionList.add(ChatSession.fromJson(data));
+          final session = ChatSession.fromJson(data);
+          if (session.id == sessionID && _chatVisible) {
+            session.unreadCount = 0;
+          }
+          chatSessionList.add(session);
         }
+        // Messages that arrived while the app was closed are delivered now.
+        _markDelivered([
+          for (final session in chatSessionList)
+            if (session.lastMessage != null) session.lastMessage!,
+        ]);
         updateUnreadMessage();
       },
       onError: (error) {},
@@ -356,6 +440,7 @@ class Chatcontroller extends GetxController with WidgetsBindingObserver {
       method: Api.GET,
       onSuccess: (dataResponse) {
         final int sID = dataResponse.data["id"];
+        sessionID = sID;
         loadUserFullMessage(sID: sID);
       },
       onError: (error) {},

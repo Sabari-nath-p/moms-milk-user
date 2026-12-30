@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:mommilk_user/Services/ChatNotificationRouter.dart';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -994,6 +996,16 @@ Future<void> _performLogout(BuildContext context) async {
       ),
       barrierDismissible: false,
     );
+
+    // Stop this account's notifications from reaching this phone.
+    ChatNotificationRouter.clear();
+    try {
+      await FirebaseMessaging.instance.deleteToken().timeout(
+        const Duration(seconds: 5),
+      );
+    } catch (e) {
+      debugPrint('Could not delete the push token: $e');
+    }
 
     // Clear user data from SharedPreferences
     final SharedPreferences prefs = await SharedPreferences.getInstance();

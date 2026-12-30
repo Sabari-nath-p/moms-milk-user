@@ -3,14 +3,20 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 
 class MessageCard extends StatelessWidget {
+  // Chosen to stay distinct from each other on the red bubble.
+  static const Color _unreadTick = Color(0xFFD9D9D9);
+  static const Color _readTick = Color(0xFF0D47A1);
+
   final bool isSented;
   final bool isRead;
+  final bool isDelivered;
   final String messageTime;
   final String message;
   const MessageCard({
     super.key,
     required this.isSented,
     required this.isRead,
+    required this.isDelivered,
     required this.messageTime,
     required this.message,
   });
@@ -66,10 +72,11 @@ class MessageCard extends StatelessWidget {
                     ),
                     if (isSented) ...[
                       SizedBox(width: 4.w),
-                      // One tick when sent, two once read.
+                      // One grey tick when sent, two once delivered, and two
+                      // blue ones once read.
                       Icon(
-                        isRead ? Icons.done_all : Icons.done,
-                        color: metaColor,
+                        isRead || isDelivered ? Icons.done_all : Icons.done,
+                        color: isRead ? _readTick : _unreadTick,
                         size: 14.r,
                       ),
                     ],

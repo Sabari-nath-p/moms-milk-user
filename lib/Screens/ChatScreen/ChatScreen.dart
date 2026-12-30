@@ -18,18 +18,37 @@ import 'package:mommilk_user/Screens/HomeScreen/Controller/HomeController.dart';
 class ChatScreen extends StatefulWidget {
   ChatScreen({super.key});
 
+  /// The route of the chat on screen, or null when no chat is open.
+  static Route<dynamic>? openRoute;
+
   @override
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
 class _ChatScreenState extends State<ChatScreen> {
   Chatcontroller ctrl = Get.find();
+  Route<dynamic>? _route;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
+    ChatScreen.openRoute = _route;
+    // Runs when the chat first shows and again when it is uncovered.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ctrl.markAllAsRead();
+    });
+  }
 
   @override
   void dispose() {
-    ctrl.currentUser = -1;
-    ctrl.currentUserName = "";
-    ctrl.sessionID = -1;
+    // A newer chat screen may already own the controller.
+    if (ChatScreen.openRoute == _route) {
+      ChatScreen.openRoute = null;
+      ctrl.currentUser = -1;
+      ctrl.currentUserName = "";
+      ctrl.sessionID = -1;
+    }
     // ✅ FIX ISSUE 3: REMOVED Get.back() from dispose()
     // Get.back() here was popping the stack a second time,
     // causing the app to skip Find Buyers and go straight to Connections.
@@ -102,7 +121,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
       widgets.add(
         MessageCard(
-          isRead: data.isRead,
+          isRead: data.isRead || data.readAt != null,
+          isDelivered: data.isDelivered || data.deliveredAt != null,
           isSented: data.senderId == user.id,
           message: data.content,
           messageTime: time.toString(),

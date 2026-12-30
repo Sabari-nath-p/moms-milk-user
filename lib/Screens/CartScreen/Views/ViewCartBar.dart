@@ -27,6 +27,8 @@ class _ViewCartBarState extends State<ViewCartBar> {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<CartController>(
+      // Creates the controller: the bar is built before anything else has.
+      init: CartController.to,
       builder: (ctrl) {
         final items = ctrl.cart.items;
         final count = ctrl.cart.count;

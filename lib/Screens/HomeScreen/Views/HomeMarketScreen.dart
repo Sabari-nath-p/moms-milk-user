@@ -6,6 +6,8 @@ import 'package:mommilk_user/Models/MarketListingModel.dart';
 import 'package:mommilk_user/Screens/Dashboard/Controller/DashboardController.dart';
 import 'package:mommilk_user/Screens/MarketScreen/ListingTypeSheet.dart';
 import 'package:mommilk_user/Screens/MarketScreen/MyListingScreen.dart';
+import 'package:mommilk_user/Screens/MarketScreen/market_animations.dart';
+import 'package:mommilk_user/Screens/MarketScreen/market_card_parts.dart';
 import 'package:mommilk_user/Screens/MarketScreen/ProductDetailScreen.dart';
 import 'package:mommilk_user/Screens/AuthenticationScreen/Controller/AuthController.dart';
 import 'package:mommilk_user/Screens/HomeScreen/HomeScreen.dart'
@@ -44,6 +46,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
 
   static const Color _red = Color(0xFFE8453C);
   static const Color _redLight = Color(0xFFFFF0EF);
+  static const Color _pageBg = Color(0xFFF7F1F1);
 
   final List<_CatTile> _categories = const [
     _CatTile(
@@ -580,23 +583,6 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
     );
   }
 
-  Color _condColor(String c) {
-    switch (c) {
-      case 'NEW':
-      case 'LIKE_NEW':
-      case 'EXCELLENT':
-        return const Color(0xFF16A34A);
-      case 'GOOD':
-        return const Color(0xFF2563EB);
-      case 'FAIR':
-        return const Color(0xFFF97316);
-      case 'POOR':
-        return const Color(0xFFDC2626);
-      default:
-        return const Color(0xFF6B7280);
-    }
-  }
-
   String _condLabel(String c) {
     switch (c) {
       case 'LIKE_NEW':
@@ -619,7 +605,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F1F1),
+      backgroundColor: _pageBg,
       body: SafeArea(
         child: GetBuilder<MarketController>(
           builder: (_) => RefreshIndicator(
@@ -1389,28 +1375,38 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
         itemCount: items.length,
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          // Content-driven height (image at aspectRatio 1.7 + title + price
-          // row + saved row + Chat/View bar + card padding) — no leftover
-          // blank space, no overflow.
-          mainAxisExtent: 205.h,
+          crossAxisSpacing: 12.w,
+          mainAxisSpacing: 18.h,
+          mainAxisExtent: 170.h,
         ),
-        itemBuilder: (_, i) => _productCard(items[i]),
+        itemBuilder: (_, i) =>
+            PressableScale(child: _productCard(items[i])),
       ),
     );
   }
 
+  String _timeAgo(DateTime date) {
+    final diff = DateTime.now().difference(date);
+    if (diff.inDays < 1) return 'today'.tr;
+    if (diff.inDays == 1) return 'yesterday'.tr;
+    if (diff.inDays < 7) return '${diff.inDays} ${'days ago'.tr}';
+    return '${(diff.inDays / 7).round()} ${'weeks ago'.tr}';
+  }
+
   Widget _productCard(MarketplaceListing p) {
     final img = p.images.isNotEmpty ? p.images.first.url : '';
-    final condColor = _condColor(p.condition);
-    final condLabel = _condLabel(p.condition);
-    final double? origPrice = p.originPrice;
-    final int? discPct = p.discountPercent;
-    final fav = _favorited.contains(p.id);
-    final savedBy = p.count.savedBy;
+    final bool isSold = p.status.toUpperCase() == 'SOLD';
+    final bool isFree = p.price <= 0;
+    // Sold and free items show no old price or discount
+    final double? origPrice = isSold || isFree ? null : p.originPrice;
+    final int? discPct = origPrice == null ? null : p.discountPercent;
+    final km = p.distanceKm;
+    final place = km != null && km < 1
+        ? 'Near you'.tr
+        : (p.placeName.isNotEmpty ? p.placeName : '—');
 
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () => Get.to(
         () => ProductDetailsScreen(
           listingId: p.id,
@@ -1418,265 +1414,154 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
           isVendor: p.isVendor,
         ),
       ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(10.r),
-          border: Border.all(color: Colors.grey.withOpacity(0.10), width: 1),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.06),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        padding: EdgeInsets.all(10.sp),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // =========================================================
-            // IMAGE
-            // =========================================================
-            Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(13.r),
-                  child: AspectRatio(
-                    aspectRatio: 1.7,
-                    child: img.isNotEmpty
-                        ? Image.network(
-                            img,
-                            fit: BoxFit.cover,
-                            width: double.infinity,
-                            errorBuilder: (_, __, ___) => _placeholder(),
-                          )
-                        : _placeholder(),
-                  ),
-                ),
-
-                // -----------------------------------------------------
-                // CONDITION BADGE
-                // -----------------------------------------------------
-                Positioned(
-                  top: 7.h,
-                  left: 7.w,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 9.w,
-                      vertical: 4.h,),
-                    decoration: BoxDecoration(
-                      color: condColor,
-                      borderRadius: BorderRadius.circular(20.r),
-                    ),
-                    child: Text(
-                      condLabel,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 9.5.sp,
-                        fontWeight: FontWeight.w700,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Image takes whatever height the text below leaves, so the card
+          // can't overflow on any screen size.
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14.r),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (img.isEmpty)
+                    _noPhoto()
+                  else
+                    _soldFilter(
+                      isSold,
+                      Image.network(
+                        img,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => _noPhoto(),
                       ),
                     ),
+                  Positioned(
+                    left: 0,
+                    bottom: 0,
+                    child: PriceTab(
+                      background: _pageBg,
+                      price: isSold
+                          ? 'Sold'.tr
+                          : isFree
+                          ? 'Free'.tr
+                          : '${p.currencySymbol}${formatMoney(p.price)}',
+                      muted: isSold,
+                    ),
                   ),
-                ),
-              ],
-            ),
-
-            SizedBox(height: 4.h),
-
-            // =========================================================
-            // PRODUCT TITLE
-            // =========================================================
-            Text(
-              p.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w500,
-                color: const Color(0xFF242033),
+                ],
               ),
             ),
-
-            SizedBox(height: 3.h),
-
-            // =========================================================
-            // PRICE + ORIGINAL PRICE + DISCOUNT
-            // =========================================================
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(
-                  '${p.currencySymbol}${formatMoney(p.price)}',
+          ),
+          SizedBox(height: 7.h),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  p.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: _red,
-                    fontSize: 13.sp,
+                    fontSize: 12.sp,
                     fontWeight: FontWeight.w600,
+                    color: isSold ? Color(0xFF6F6366) : Color(0xFF231B1D),
                   ),
                 ),
-
-                if (origPrice != null) ...[
-                  SizedBox(width: 8.w),
-
-                  Text(
+              ),
+              SizedBox(width: 6.w),
+              if (!isSold)
+                PopHeart(
+                  bare: true,
+                  liked: _favorited.contains(p.id),
+                  color: _red,
+                  onTap: () => setState(
+                    () => _favorited.contains(p.id)
+                        ? _favorited.remove(p.id)
+                        : _favorited.add(p.id),
+                  ),
+                ),
+            ],
+          ),
+          if (origPrice != null) ...[
+            SizedBox(height: 2.h),
+            Row(
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(right: 7.w),
+                  child: Text(
                     '${p.currencySymbol}${formatMoney(origPrice)}',
                     style: TextStyle(
-                      color: Colors.grey.shade400,
-                      fontSize: 11.sp,
+                      fontSize: 10.5.sp,
+                      color: Color(0xFF7A6D70),
                       decoration: TextDecoration.lineThrough,
-                      decorationColor: Colors.grey.shade400,
+                      decorationColor: Color(0xFF7A6D70),
                     ),
-                  ),
-                ],
-
-                if (discPct != null) ...[
-                  SizedBox(width: 8.w),
-
-                  Flexible(
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 7.w,
-                        vertical: 3.h,),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFDDF7E8),
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      child: Text(
-                        '$discPct% OFF',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: const Color(0xFF16A34A),
-                          fontSize: 9.sp,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-
-            SizedBox(height: 2.h),
-
-            // =========================================================
-            // SAVED / RATING STYLE ROW
-            // =========================================================
-            Row(
-              children: [
-                Icon(
-                  Icons.star_rounded,
-                  size: 14.sp,
-                  color: const Color(0xFFFFB800),
-                ),
-
-                SizedBox(width: 3.w),
-
-                Text(
-                  savedBy > 0 ? '$savedBy ${'saved'.tr}' : '—',
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    color: Colors.grey.shade600,
-                    fontWeight: FontWeight.w500,
                   ),
                 ),
+                if (discPct != null)
+                  Text(
+                    '$discPct% ${'off'.tr}',
+                    style: TextStyle(
+                      fontSize: 10.5.sp,
+                      color: Color(0xFF17814A),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
               ],
-            ),
-
-            SizedBox(height: 4.h),
-
-            // =========================================================
-            // CHAT / VIEW BUTTON
-            // =========================================================
-            Container(
-              height: 30.h,
-              decoration: BoxDecoration(
-                color: _redLight,
-                borderRadius: BorderRadius.circular(8.r),
-              ),
-              child: Row(
-                children: [
-                  // CHAT
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => controller.initiatePurchaseChat(
-                        listingId: p.id,
-                        sellerId: p.userId,
-                        sellerName: p.user.name,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.chat_bubble_outline,
-                            size: 14.sp,
-                            color: _red,
-                          ),
-
-                          SizedBox(width: 5.w),
-
-                          Text(
-                            'Chat'.tr,
-                            style: TextStyle(
-                              fontSize: 10.sp,
-                              color: _red,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  // DIVIDER
-                  Container(
-                    width: 1,
-                    height: 24.h,
-                    color: _red.withOpacity(0.10),
-                  ),
-
-                  // VIEW
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => Get.to(
-                        () => ProductDetailsScreen(
-                          listingId: p.id,
-                          distanceKm: p.distanceKm,
-                          isVendor: p.isVendor,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.remove_red_eye_outlined,
-                            size: 14.sp,
-                            color: _red,
-                          ),
-
-                          SizedBox(width: 5.w),
-
-                          Text(
-                            'View'.tr,
-                            style: TextStyle(
-                              fontSize: 10.sp,
-                              color: _red,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ],
-        ),
+          SizedBox(height: 3.h),
+          Text(
+            '$place, ${_timeAgo(p.createdAt)}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 10.sp, color: Color(0xFF6F6366)),
+          ),
+        ],
       ),
     );
   }
+
+  Widget _noPhoto() => Container(
+    color: Color(0xFFF5E6E5),
+    alignment: Alignment.center,
+    child: Text(
+      'No photo yet'.tr,
+      style: TextStyle(fontSize: 10.sp, color: Color(0xFF6F6366)),
+    ),
+  );
+
+  // Washed-out greyscale for sold items
+  Widget _soldFilter(bool sold, Widget child) => sold
+      ? Opacity(
+          opacity: 0.55,
+          child: ColorFiltered(
+            colorFilter: ColorFilter.matrix(<double>[
+              0.2126,
+              0.7152,
+              0.0722,
+              0,
+              0,
+              0.2126,
+              0.7152,
+              0.0722,
+              0,
+              0,
+              0.2126,
+              0.7152,
+              0.0722,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+            ]),
+            child: child,
+          ),
+        )
+      : child;
 }
 
 class _CatTile {
@@ -1739,13 +1624,6 @@ class _DashedRRectPainter extends CustomPainter {
       oldDelegate.dashWidth != dashWidth ||
       oldDelegate.dashGap != dashGap;
 }
-
-Widget _placeholder() => Container(
-  color: const Color(0xFFF0F0F0),
-  child: Center(
-    child: Icon(Icons.image_outlined, size: 26.sp, color: Colors.grey.shade400),
-  ),
-);
 
 String getTimeOfDay() {
   final hour = DateTime.now().hour;
