@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:mommilk_user/Screens/CartScreen/CartScreen.dart';
 import 'package:mommilk_user/Screens/CartScreen/Service/cart_controller.dart';
 import 'package:mommilk_user/Screens/CartScreen/Views/VariantPickerSheet.dart';
+import 'package:mommilk_user/Screens/ChatListScreen/Controller/ChatController.dart';
 import 'package:mommilk_user/Screens/MarketScreen/SellerProfileScreen.dart';
 import 'package:mommilk_user/Screens/MarketScreen/Service/market_controller.dart';
 import 'package:mommilk_user/Utils/ShareLinks.dart';
@@ -913,14 +914,17 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     return SizedBox(
       height: 52.w,
       child: ElevatedButton.icon(
-        // Starts (or resumes) a chat with the seller about this listing.
-        onPressed: _ctrl.isInitiatingChat
-            ? null
-            : () => _ctrl.initiatePurchaseChat(
-                listingId: p.id,
-                sellerId: p.user.id,
-                sellerName: p.user.name,
-              ),
+        // Opens the chat with the seller without sending a message.
+        onPressed: () {
+          final chat = Get.isRegistered<Chatcontroller>()
+              ? Get.find<Chatcontroller>()
+              : Get.put(Chatcontroller());
+          chat.OpenChatUser(
+            userID: p.user.id,
+            isDonar: false,
+            userName: p.user.name,
+          );
+        },
         style: ElevatedButton.styleFrom(
           backgroundColor: Color(0xFFDC3545),
           foregroundColor: Colors.white,
@@ -929,16 +933,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             borderRadius: BorderRadius.circular(14.r),
           ),
         ),
-        icon: _ctrl.isInitiatingChat
-            ? SizedBox(
-                width: 16.w,
-                height: 16.w,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              )
-            : Icon(Icons.chat_bubble_outline, size: 22.sp),
+        icon: Icon(Icons.chat_bubble_outline, size: 22.sp),
         label: Text(
           'Chat with seller'.tr,
           style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w700),

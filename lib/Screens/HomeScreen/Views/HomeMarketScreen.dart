@@ -10,6 +10,7 @@ import 'package:mommilk_user/Screens/MarketScreen/market_animations.dart';
 import 'package:mommilk_user/Screens/MarketScreen/market_card_parts.dart';
 import 'package:mommilk_user/Screens/MarketScreen/ProductDetailScreen.dart';
 import 'package:mommilk_user/Screens/AuthenticationScreen/Controller/AuthController.dart';
+import 'package:mommilk_user/Screens/ChatListScreen/Controller/ChatController.dart';
 import 'package:mommilk_user/Screens/HomeScreen/HomeScreen.dart'
     show getTimeOfDay;
 import 'package:mommilk_user/Screens/MarketScreen/Service/market_controller.dart';
@@ -1377,7 +1378,7 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
           crossAxisCount: 2,
           crossAxisSpacing: 12.w,
           mainAxisSpacing: 18.h,
-          mainAxisExtent: 170.h,
+          mainAxisExtent: 206.h,
         ),
         itemBuilder: (_, i) =>
             PressableScale(child: _productCard(items[i])),
@@ -1517,10 +1518,69 @@ class _HomeMarketScreenState extends State<HomeMarketScreen> {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 10.sp, color: Color(0xFF6F6366)),
           ),
+          SizedBox(height: 6.h),
+          _chatViewBar(p),
         ],
       ),
     );
   }
+
+  Widget _chatViewBar(MarketplaceListing p) => Container(
+    height: 30.h,
+    decoration: BoxDecoration(
+      color: _redLight,
+      borderRadius: BorderRadius.circular(8.r),
+    ),
+    child: Row(
+      children: [
+        _barButton(Icons.chat_bubble_outline, 'Chat'.tr, () {
+          final chat = Get.isRegistered<Chatcontroller>()
+              ? Get.find<Chatcontroller>()
+              : Get.put(Chatcontroller());
+          chat.OpenChatUser(
+            userID: p.userId,
+            isDonar: false,
+            userName: p.user.name,
+          );
+        }),
+        Container(width: 1, height: 24.h, color: _red.withValues(alpha: 0.10)),
+        _barButton(
+          Icons.remove_red_eye_outlined,
+          'View'.tr,
+          () => Get.to(
+            () => ProductDetailsScreen(
+              listingId: p.id,
+              distanceKm: p.distanceKm,
+              isVendor: p.isVendor,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _barButton(IconData icon, String label, VoidCallback onTap) =>
+      Expanded(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 14.sp, color: _red),
+              SizedBox(width: 5.w),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 10.sp,
+                  color: _red,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
 
   Widget _noPhoto() => Container(
     color: Color(0xFFF5E6E5),
